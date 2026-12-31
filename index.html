@@ -496,7 +496,24 @@
         </div>
 
         <div class="section-block">
-          <div class="section-title">2 · Chapter 2: 2026 Memory Stars</div>
+          <div class="section-title">2 · Chapter 2: 3 Reasons They're Special</div>
+          <p class="hint">Short compliments that light up when your friend taps each card.</p>
+          <div class="field">
+            <label for="f-res1">Reason #1 (Your Vibe)</label>
+            <input id="f-res1" type="text" maxlength="80" placeholder="Your energy instantly makes ordinary days brighter" />
+          </div>
+          <div class="field">
+            <label for="f-res2">Reason #2 (Your Heart)</label>
+            <input id="f-res2" type="text" maxlength="80" placeholder="You stay genuine, kind, and unforgettable always" />
+          </div>
+          <div class="field">
+            <label for="f-res3">Reason #3 (Your Spark)</label>
+            <input id="f-res3" type="text" maxlength="80" placeholder="Every conversation with you feels effortless & real" />
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-title">3 · Chapter 3: 2026 Memory Stars</div>
           <p class="hint">Short highlights or moments from 2026 that will glow as interactive 3D constellation stars.</p>
           <div class="field">
             <label for="f-mem1">Memory Star #1</label>
@@ -513,7 +530,7 @@
         </div>
 
         <div class="section-block">
-          <div class="section-title">3 · Chapter 3: 3 Wishes For Their 2027</div>
+          <div class="section-title">4 · Chapter 5: 3 Wishes For Their 2027</div>
           <div class="field">
             <label for="f-wish1">Lantern Wish #1</label>
             <input id="f-wish1" type="text" maxlength="75" placeholder="Big wins, crazy adventures & pure happiness" />
@@ -529,7 +546,7 @@
         </div>
 
         <div class="section-block">
-          <div class="section-title">4 · Chapter 4: Secret Wax-Seal Letter</div>
+          <div class="section-title">5 · Chapter 7: Secret Wax-Seal Letter</div>
           <div class="field">
             <label for="f-headline">Short Banner Greeting (Shown on Hero Page)</label>
             <input id="f-headline" type="text" maxlength="95" placeholder="Here's to another unforgettable year of magic & friendship." />
@@ -553,10 +570,13 @@
           <div class="pv-from" id="pv-from">— FROM YOUR NAME</div>
           <div class="chapters-list">
             <span class="chap-tag">1. 3D Fireworks</span>
-            <span class="chap-tag">2. Memory Stars</span>
-            <span class="chap-tag">3. Wish Lanterns</span>
-            <span class="chap-tag">4. Wax-Seal Letter</span>
-            <span class="chap-tag">5. Grand Finale</span>
+            <span class="chap-tag">2. Why Special</span>
+            <span class="chap-tag">3. Memory Stars</span>
+            <span class="chap-tag">4. 2027 Crystal</span>
+            <span class="chap-tag">5. Wish Lanterns</span>
+            <span class="chap-tag">6. Promises</span>
+            <span class="chap-tag">7. Wax-Seal Letter</span>
+            <span class="chap-tag">8. Grand Finale</span>
           </div>
         </div>
 
@@ -587,6 +607,11 @@
     const vibes = {
       bestie: {
         headline: 'To the one who makes every chaotic year unforgettable.',
+        res: [
+          'Your energy instantly turns boring days into core memories',
+          'You stay real, loyal, and hilarious no matter what',
+          'Every random talk with you feels effortless and genuine',
+        ],
         mem: [
           'Late-night laughs that magically fixed bad days',
           'Endless random conversations & spontaneous plans',
@@ -602,6 +627,11 @@
       },
       special: {
         headline: 'Every star in this sky reminds me of how lucky I am to know you.',
+        res: [
+          'Your warmth makes even ordinary moments feel golden',
+          'You carry such a rare, gentle kindness everywhere you go',
+          'Every smile you share stays with people longer than you know',
+        ],
         mem: [
           'The way your smile instantly lights up any room',
           'Our favorite quiet talks when time slows down',
@@ -617,6 +647,11 @@
       },
       sibling: {
         headline: 'Built-in best friend, partner in chaos, and forever family.',
+        res: [
+          'You make life 10x funnier even on the toughest days',
+          'Deep down, you have the biggest heart I know',
+          'Having you in my corner means more than I ever say',
+        ],
         mem: [
           'Turning boring days into comedy gold at home',
           'All our inside jokes nobody else understands',
@@ -632,6 +667,11 @@
       },
       squad: {
         headline: 'Same crazy energy, bigger dreams, and louder laughs in 2027!',
+        res: [
+          'Unmatched energy that keeps the whole crew alive',
+          'Always down for crazy ideas & spontaneous plans',
+          'Real vibes only — wouldn’t trade this bond for anything',
+        ],
         mem: [
           'Every unforgettable hangout that ran way past bedtime',
           'Chaotic group chats & legendary inside jokes',
@@ -664,6 +704,9 @@
       const v = vibes[vibeKey];
       if (!v) return;
       if (force || !el('f-headline').value) el('f-headline').value = v.headline;
+      if (force || !el('f-res1').value) el('f-res1').value = v.res[0];
+      if (force || !el('f-res2').value) el('f-res2').value = v.res[1];
+      if (force || !el('f-res3').value) el('f-res3').value = v.res[2];
       if (force || !el('f-mem1').value) el('f-mem1').value = v.mem[0];
       if (force || !el('f-mem2').value) el('f-mem2').value = v.mem[1];
       if (force || !el('f-mem3').value) el('f-mem3').value = v.mem[2];
@@ -746,6 +789,11 @@
         from,
         th: selectedTheme,
         h: el('f-headline').value.trim() || v.headline,
+        r: [
+          el('f-res1').value.trim() || v.res[0],
+          el('f-res2').value.trim() || v.res[1],
+          el('f-res3').value.trim() || v.res[2],
+        ],
         m: [
           el('f-mem1').value.trim() || v.mem[0],
           el('f-mem2').value.trim() || v.mem[1],
