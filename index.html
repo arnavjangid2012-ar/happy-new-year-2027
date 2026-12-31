@@ -2,510 +2,156 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Happy New Year 2027 ✨</title>
-  <meta name="description" content="A special interactive 3D Happy New Year 2027 celebration made just for you — tap the sky for fireworks, send a wish lantern, and explore in 3D." />
-  <meta property="og:title" content="Happy New Year 2027 ✨ A Special 3D Surprise" />
-  <meta property="og:description" content="Open your interactive 3D New Year celebration — fireworks, floating lanterns, and a personal message inside." />
-  <meta property="og:type" content="website" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create a Private 3D New Year 2027 Surprise ✨</title>
+  <meta name="description" content="Private creator studio to build a multi-chapter 3D Happy New Year 2027 surprise link for your friend." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
-
   <style>
     :root {
-      --gold: #f6d58e;
-      --gold-deep: #c9923d;
+      --bg: #040614;
+      --card: rgba(12, 16, 38, 0.72);
+      --card-soft: rgba(18, 24, 54, 0.5);
+      --border: rgba(246, 213, 142, 0.22);
+      --accent: #f6d58e;
+      --accent-2: #d89b3c;
       --rose: #f3a6b8;
-      --glass-bg: rgba(11, 15, 36, 0.48);
-      --glass-border: rgba(246, 213, 142, 0.24);
-      --glass-strong: rgba(12, 16, 40, 0.72);
-      --text-main: #f8f5ec;
-      --text-muted: rgba(248, 245, 236, 0.72);
+      --text: #f8f5ec;
+      --muted: rgba(248, 245, 236, 0.68);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #030412;
-      color: var(--text-main);
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(56, 40, 108, 0.38) 0%, transparent 48%),
+        radial-gradient(ellipse at 85% 20%, rgba(128, 72, 48, 0.22) 0%, transparent 44%),
+        radial-gradient(ellipse at 50% 100%, rgba(20, 32, 78, 0.45) 0%, transparent 55%),
+        var(--bg);
+      color: var(--text);
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      user-select: none;
+      line-height: 1.5;
     }
 
-    #canvas-container {
+    /* Subtle animated star background */
+    .stars-bg {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      touch-action: none;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: crosshair;
-    }
-
-    /* Subtle vignette for cinema depth */
-    .vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(2, 3, 12, 0.62) 100%);
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 24%, rgba(255,244,210,0.75), transparent),
+        radial-gradient(1px 1px at 34% 68%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 78% 18%, rgba(246,213,142,0.8), transparent),
+        radial-gradient(1px 1px at 88% 72%, rgba(210,230,255,0.7), transparent),
+        radial-gradient(1.5px 1.5px at 56% 42%, rgba(255,240,200,0.5), transparent),
+        radial-gradient(1px 1px at 22% 88%, rgba(243,166,184,0.6), transparent),
+        radial-gradient(1px 1px at 66% 84%, rgba(255,255,255,0.5), transparent);
+      background-size: 420px 420px;
+      animation: drift 42s linear infinite;
+      opacity: 0.7;
+    }
+    @keyframes drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(-420px); }
     }
 
-    /* INTRO CURTAIN */
-    #intro-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      background: radial-gradient(ellipse at 50% 40%, rgba(22, 26, 68, 0.78) 0%, rgba(4, 6, 20, 0.94) 72%);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.1s;
-    }
-
-    #intro-overlay.hidden {
-      opacity: 0;
-      transform: scale(1.06);
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .intro-card {
-      max-width: 520px;
-      width: 100%;
-      padding: 40px 28px;
-      border-radius: 28px;
-      background: rgba(14, 18, 42, 0.42);
-      border: 1px solid rgba(246, 213, 142, 0.28);
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    .wrap {
       position: relative;
-      overflow: hidden;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
     }
 
-    .intro-card::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      padding: 1px;
-      background: linear-gradient(135deg, rgba(246, 213, 142, 0.55), transparent 45%, rgba(243, 166, 184, 0.4));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
+    header {
+      text-align: center;
+      margin-bottom: 34px;
     }
 
-    .intro-eyebrow {
-      font-size: 0.78rem;
-      letter-spacing: 0.28em;
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(246, 213, 142, 0.1);
+      border: 1px solid rgba(246, 213, 142, 0.3);
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 14px;
+      color: var(--accent);
       font-weight: 600;
+      margin-bottom: 14px;
     }
 
-    .intro-year {
+    h1 {
       font-family: 'Cinzel', serif;
-      font-size: clamp(3.2rem, 11vw, 5.2rem);
+      font-size: clamp(1.9rem, 4.6vw, 3.1rem);
       font-weight: 700;
-      line-height: 1;
-      background: linear-gradient(180deg, #fff8e6 0%, #f6d58e 48%, #c98c3a 100%);
+      line-height: 1.15;
+      background: linear-gradient(180deg, #fff9ea 0%, #f6d58e 58%, #c98c3a 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 6px 28px rgba(246, 213, 142, 0.35));
       margin-bottom: 10px;
     }
 
-    .intro-subtitle {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: clamp(1.25rem, 3.8vw, 1.65rem);
-      color: var(--text-main);
-      margin-bottom: 14px;
-      line-height: 1.35;
-    }
-
-    .intro-desc {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.55;
-      margin-bottom: 28px;
-    }
-
-    .btn-open {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 15px 34px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+    header p {
+      max-width: 620px;
+      margin: 0 auto;
+      color: var(--muted);
       font-size: 0.96rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #161108;
-      background: linear-gradient(135deg, #fff0c4 0%, #f1c66c 52%, #d9993c 100%);
-      box-shadow: 0 12px 35px rgba(241, 198, 108, 0.42), 0 0 0 0 rgba(246, 213, 142, 0.5);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-      animation: pulseGlow 2.6s infinite;
     }
 
-    .btn-open:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 18px 46px rgba(241, 198, 108, 0.6);
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+      gap: 24px;
+      align-items: start;
     }
 
-    .btn-open:active {
-      transform: translateY(0) scale(0.98);
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
     }
 
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 12px 35px rgba(241, 198, 108, 0.38), 0 0 0 0 rgba(246, 213, 142, 0.45); }
-      50% { box-shadow: 0 12px 42px rgba(241, 198, 108, 0.58), 0 0 0 14px rgba(246, 213, 142, 0); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 24px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
     }
 
-    /* TOP HUD */
-    .hud-top {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 20;
+    .section-title {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 18px 20px;
-      pointer-events: none;
-    }
-
-    .brand-badge {
-      pointer-events: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 10px 16px;
-      border-radius: 18px;
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    .brand-title {
+      align-items: center;
+      gap: 9px;
       font-family: 'Cinzel', serif;
-      font-size: 0.92rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      color: var(--gold);
-    }
-
-    .brand-to {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .top-actions {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 1.08rem;
-      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .icon-btn:hover {
-      background: rgba(246, 213, 142, 0.16);
-      border-color: rgba(246, 213, 142, 0.55);
-      transform: translateY(-1px);
-    }
-
-    .icon-btn.active {
-      background: rgba(246, 213, 142, 0.22);
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    /* PERSONAL MESSAGE BANNER (subtle floating card) */
-    #personal-note {
-      position: fixed;
-      top: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 18;
-      max-width: min(92vw, 480px);
-      width: max-content;
-      padding: 12px 20px;
-      border-radius: 18px;
-      background: rgba(11, 15, 36, 0.52);
-      border: 1px solid rgba(246, 213, 142, 0.22);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      text-align: center;
-      pointer-events: auto;
-      opacity: 0;
-      transition: opacity 0.6s ease, transform 0.6s ease;
-      cursor: pointer;
-    }
-
-    #personal-note.visible {
-      opacity: 1;
-    }
-
-    #personal-note .note-msg {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: 1.12rem;
-      line-height: 1.38;
-      color: #fff6e0;
-    }
-
-    #personal-note .note-from {
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-top: 4px;
-    }
-
-    /* FLOATING WISH TOAST */
-    #wish-toast {
-      position: fixed;
-      top: 152px;
-      left: 50%;
-      transform: translate(-50%, 10px);
-      z-index: 25;
-      pointer-events: none;
-      max-width: 86vw;
-      padding: 10px 22px;
-      border-radius: 999px;
-      background: rgba(18, 13, 6, 0.78);
-      border: 1px solid rgba(255, 213, 128, 0.58);
-      backdrop-filter: blur(12px);
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: 1.12rem;
-      color: #ffe8b3;
-      text-align: center;
-      box-shadow: 0 0 28px rgba(255, 193, 94, 0.28);
-      opacity: 0;
-      transition: opacity 0.55s ease, transform 2.2s ease-out;
-    }
-
-    #wish-toast.show {
-      opacity: 1;
-      transform: translate(-50%, -26px);
-    }
-
-    /* BOTTOM DOCK */
-    .hud-bottom {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding: 0 14px max(18px, env(safe-area-inset-bottom));
-      pointer-events: none;
-    }
-
-    .sky-hint {
-      font-size: 0.74rem;
-      letter-spacing: 0.06em;
-      color: rgba(248, 245, 236, 0.68);
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-      transition: opacity 0.8s ease;
-    }
-
-    .sky-hint.fade {
-      opacity: 0;
-    }
-
-    .dock {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
-      max-width: 96vw;
-    }
-
-    .countdown-pill {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(246, 213, 142, 0.09);
-      border: 1px solid rgba(246, 213, 142, 0.18);
-      font-size: 0.78rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--gold);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-    }
-
-    .dock-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 16px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .dock-btn:hover {
-      background: rgba(255, 255, 255, 0.15);
-      transform: translateY(-1px);
-    }
-
-    .dock-btn.primary {
-      background: linear-gradient(135deg, rgba(255, 232, 168, 0.94), rgba(226, 162, 68, 0.94));
-      color: #171106;
-      border-color: transparent;
-      box-shadow: 0 6px 20px rgba(235, 180, 82, 0.35);
-    }
-
-    .dock-btn.primary:hover {
-      background: linear-gradient(135deg, #fff1c9, #f0b857);
-    }
-
-    /* MODALS */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(4, 6, 18, 0.65);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.28s ease, visibility 0.28s ease;
-    }
-
-    .modal-backdrop.open {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 440px;
-      padding: 26px 24px 24px;
-      border-radius: 24px;
-      background: var(--glass-strong);
-      border: 1px solid rgba(246, 213, 142, 0.3);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
-      transform: translateY(14px) scale(0.97);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      position: relative;
-    }
-
-    .modal-backdrop.open .modal {
-      transform: translateY(0) scale(1);
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-main);
       font-size: 1rem;
-      cursor: pointer;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .modal h2 {
-      font-family: 'Cinzel', serif;
-      font-size: 1.25rem;
-      color: var(--gold);
-      margin-bottom: 6px;
-      letter-spacing: 0.06em;
+    .section-block + .section-block {
+      margin-top: 24px;
     }
 
-    .modal p.sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 18px;
-      line-height: 1.45;
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 560px) {
+      .row-2 { grid-template-columns: 1fr; }
     }
 
     .field {
@@ -514,11 +160,11 @@
 
     .field label {
       display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      font-size: 0.74rem;
       text-transform: uppercase;
-      color: rgba(246, 213, 142, 0.88);
+      letter-spacing: 0.09em;
+      font-weight: 600;
+      color: rgba(246, 213, 142, 0.9);
       margin-bottom: 6px;
     }
 
@@ -527,1639 +173,625 @@
       width: 100%;
       padding: 11px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
       font-family: inherit;
       font-size: 0.92rem;
       outline: none;
       transition: border-color 0.2s ease, background 0.2s ease;
-      user-select: text;
     }
 
     .field input:focus,
     .field textarea:focus {
-      border-color: var(--gold);
-      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.09);
     }
 
     .field textarea {
-      resize: none;
+      resize: vertical;
       min-height: 76px;
     }
 
-    .modal-actions {
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: -8px;
+      margin-bottom: 12px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .pill.active {
+      border-color: var(--accent);
+      background: rgba(246, 213, 142, 0.16);
+      color: var(--accent);
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .btn-generate {
+      width: 100%;
+      padding: 15px 24px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #171106;
+      background: linear-gradient(135deg, #fff1c9 0%, #f1c66c 52%, #d99636 100%);
+      box-shadow: 0 12px 32px rgba(241, 198, 108, 0.34);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      margin-top: 8px;
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 38px rgba(241, 198, 108, 0.48);
+    }
+
+    /* RIGHT STICKY PREVIEW & RESULT */
+    .sticky-col {
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .preview-card {
+      position: relative;
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      overflow: hidden;
+      border: 1px solid rgba(246, 213, 142, 0.3);
+      background:
+        radial-gradient(ellipse at 50% 0%, var(--pv-glow, rgba(246,213,142,0.22)) 0%, transparent 62%),
+        linear-gradient(180deg, #070b22 0%, #030510 100%);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .pv-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--pv-accent, #f6d58e);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .pv-year {
+      font-family: 'Cinzel', serif;
+      font-size: 3.1rem;
+      line-height: 1;
+      font-weight: 700;
+      color: #fff6dc;
+      text-shadow: 0 0 28px var(--pv-glow, rgba(246,213,142,0.5));
+      margin-bottom: 8px;
+    }
+
+    .pv-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.45rem;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .pv-msg {
+      font-size: 0.85rem;
+      color: rgba(248, 245, 236, 0.78);
+      max-width: 310px;
+      margin: 0 auto 14px;
+      line-height: 1.5;
+    }
+
+    .pv-from {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--pv-accent, #f6d58e);
+    }
+
+    .chapters-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .chap-tag {
+      font-size: 0.68rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+    }
+
+    .privacy-note {
       display: flex;
       gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(72, 187, 120, 0.08);
+      border: 1px solid rgba(110, 231, 183, 0.25);
+      font-size: 0.82rem;
+      color: #d1fae5;
+      line-height: 1.45;
     }
 
-    .modal-actions .dock-btn {
-      flex: 1;
-      justify-content: center;
-      padding: 11px 16px;
-      font-size: 0.86rem;
+    .result-box {
+      display: none;
+      background: var(--card);
+      border: 1px solid rgba(246, 213, 142, 0.45);
+      border-radius: 22px;
+      padding: 20px;
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .result-box.show { display: block; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .share-link-box {
-      margin-top: 14px;
+    .result-box h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .url-display {
       padding: 10px 12px;
       border-radius: 12px;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.45);
       border: 1px dashed rgba(246, 213, 142, 0.35);
-      font-size: 0.78rem;
-      color: var(--gold);
+      font-size: 0.75rem;
+      color: #ffe8b0;
       word-break: break-all;
-      display: none;
-      user-select: text;
+      max-height: 92px;
+      overflow-y: auto;
+      margin: 10px 0 14px;
+      user-select: all;
     }
 
-    .share-link-box.show {
-      display: block;
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
-    #status-toast {
+    .btn-sec {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-sec:hover { background: rgba(255, 255, 255, 0.16); }
+    .btn-sec.gold {
+      background: rgba(246, 213, 142, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn-sec.full { width: 100%; }
+
+    .toast {
       position: fixed;
-      bottom: 122px;
+      top: 22px;
       left: 50%;
-      transform: translateX(-50%) translateY(10px);
-      z-index: 70;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: rgba(10, 14, 34, 0.92);
-      border: 1px solid var(--gold);
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(14, 18, 42, 0.96);
+      border: 1px solid var(--accent);
       color: #fff6df;
-      font-size: 0.82rem;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.86rem;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      transition: all 0.25s ease;
+      z-index: 99;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     }
-
-    #status-toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Mobile refinement */
-    @media (max-width: 600px) {
-      .hud-top { padding: 12px 12px; }
-      .brand-badge { padding: 8px 12px; }
-      .brand-title { font-size: 0.78rem; }
-      .dock { border-radius: 22px; padding: 8px; gap: 6px; }
-      .countdown-pill { width: 100%; justify-content: center; }
-      .dock-btn { padding: 8px 13px; font-size: 0.76rem; }
-      #personal-note { top: 72px; }
-      .intro-card { padding: 30px 20px; }
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div id="canvas-container"></div>
-  <div class="vignette"></div>
+  <div class="stars-bg"></div>
 
-  <!-- Intro Curtain -->
-  <div id="intro-overlay" role="dialog" aria-label="Open your New Year 2027 surprise">
-    <div class="intro-card">
-      <div class="intro-eyebrow" id="intro-eyebrow">A Special 3D Surprise</div>
-      <div class="intro-year">2027</div>
-      <div class="intro-subtitle" id="intro-subtitle">Happy New Year, My Friend ✨</div>
-      <p class="intro-desc">
-        Step into a midnight sky full of 3D fireworks, floating wish lanterns, and shimmering gold. Turn your sound on for the full magic.
+  <div class="wrap">
+    <header>
+      <div class="badge">🔒 Private Creator Studio</div>
+      <h1>Craft a 3D New Year 2027 Surprise</h1>
+      <p>
+        Design a multi-chapter animated 3D experience for your friend with fireworks, 2026 memory stars, sky wish lanterns, and a secret wax-seal letter. Your friend only sees the finished surprise — never this page!
       </p>
-      <button class="btn-open" id="btn-open-surprise" type="button">
-        <span>Open Your Surprise</span>
-        <span aria-hidden="true">✨</span>
-      </button>
-    </div>
-  </div>
+    </header>
 
-  <!-- Top HUD -->
-  <div class="hud-top">
-    <div class="brand-badge">
-      <div class="brand-title">NEW YEAR 2027</div>
-      <div class="brand-to" id="hud-recipient">Wishing you magic ahead</div>
-    </div>
-    <div class="top-actions">
-      <button class="icon-btn" id="btn-sound" title="Toggle Sound" aria-label="Toggle Sound">🔇</button>
-      <button class="icon-btn active" id="btn-orbit" title="Toggle Auto-Orbit" aria-label="Toggle Auto-Orbit">🔄</button>
-      <button class="icon-btn" id="btn-share-open" title="Personalize & Share" aria-label="Personalize and Share">💌</button>
-    </div>
-  </div>
+    <div class="grid">
+      <!-- LEFT FORM -->
+      <form class="panel" id="creator-form">
+        <div class="section-block">
+          <div class="section-title">1 · Who Is This Surprise For?</div>
+          <div class="row-2">
+            <div class="field">
+              <label for="f-to">Friend's Name *</label>
+              <input id="f-to" type="text" maxlength="32" placeholder="e.g. Rahul" required />
+            </div>
+            <div class="field">
+              <label for="f-from">Your Name *</label>
+              <input id="f-from" type="text" maxlength="32" placeholder="e.g. Arnav" required />
+            </div>
+          </div>
 
-  <!-- Floating Personal Note -->
-  <div id="personal-note" title="Tap to edit or share">
-    <div class="note-msg" id="note-msg-text"></div>
-    <div class="note-from" id="note-from-text"></div>
-  </div>
+          <div class="field">
+            <label>Relationship Vibe (Auto-fills smart defaults)</label>
+            <div class="pill-group" id="vibe-pills">
+              <button type="button" class="pill active" data-vibe="bestie">🤝 Best Friend</button>
+              <button type="button" class="pill" data-vibe="special">💖 Special Someone</button>
+              <button type="button" class="pill" data-vibe="sibling">🫶 Brother / Sister</button>
+              <button type="button" class="pill" data-vibe="squad">🔥 Squad / Gang</button>
+            </div>
+          </div>
 
-  <!-- Floating Wish Confirmation -->
-  <div id="wish-toast"></div>
-  <div id="status-toast"></div>
-
-  <!-- Bottom Control Dock -->
-  <div class="hud-bottom">
-    <div class="sky-hint" id="sky-hint">Tap anywhere in the sky for fireworks · Drag to explore in 3D</div>
-    <div class="dock">
-      <div class="countdown-pill" id="countdown-pill">⏳ Loading 2027…</div>
-      <button class="dock-btn primary" id="btn-finale" type="button">🎆 Grand Finale</button>
-      <button class="dock-btn" id="btn-wish-open" type="button">🏮 Make a Wish</button>
-      <button class="dock-btn" id="btn-realign" type="button">✨ Replay 2027</button>
-    </div>
-  </div>
-
-  <!-- Make a Wish Modal -->
-  <div class="modal-backdrop" id="wish-modal">
-    <div class="modal" role="dialog" aria-labelledby="wish-modal-title">
-      <button class="modal-close" data-close="wish-modal" aria-label="Close">✕</button>
-      <h2 id="wish-modal-title">Release a Wish Lantern 🏮</h2>
-      <p class="sub">Write a dream, goal, or blessing for 2027 and watch your golden lantern float up into the night sky.</p>
-      <form id="wish-form">
-        <div class="field">
-          <label for="wish-input">Your 2027 Wish</label>
-          <textarea id="wish-input" maxlength="90" placeholder="More laughter, wild adventures, peace & success in 2027..." required></textarea>
+          <div class="field">
+            <label>3D Night Color Theme</label>
+            <div class="pill-group" id="theme-pills">
+              <button type="button" class="pill active" data-theme="gold"><span class="swatch" style="background:#f6d58e"></span> Champagne Gold</button>
+              <button type="button" class="pill" data-theme="rose"><span class="swatch" style="background:#f598b5"></span> Rose Aurora</button>
+              <button type="button" class="pill" data-theme="sapphire"><span class="swatch" style="background:#74d0ff"></span> Sapphire Night</button>
+              <button type="button" class="pill" data-theme="emerald"><span class="swatch" style="background:#6ee7b7"></span> Emerald Star</button>
+            </div>
+          </div>
         </div>
-        <div class="modal-actions">
-          <button type="submit" class="dock-btn primary">Release Into The Sky ✨</button>
+
+        <div class="section-block">
+          <div class="section-title">2 · Chapter 2: 2026 Memory Stars</div>
+          <p class="hint">Short highlights or moments from 2026 that will glow as interactive 3D constellation stars.</p>
+          <div class="field">
+            <label for="f-mem1">Memory Star #1</label>
+            <input id="f-mem1" type="text" maxlength="85" placeholder="Late-night laughs that turned bad days around" />
+          </div>
+          <div class="field">
+            <label for="f-mem2">Memory Star #2</label>
+            <input id="f-mem2" type="text" maxlength="85" placeholder="Every spontaneous plan & endless chai talks" />
+          </div>
+          <div class="field">
+            <label for="f-mem3">Memory Star #3</label>
+            <input id="f-mem3" type="text" maxlength="85" placeholder="Always having my back when it mattered most" />
+          </div>
         </div>
+
+        <div class="section-block">
+          <div class="section-title">3 · Chapter 3: 3 Wishes For Their 2027</div>
+          <div class="field">
+            <label for="f-wish1">Lantern Wish #1</label>
+            <input id="f-wish1" type="text" maxlength="75" placeholder="Big wins, crazy adventures & pure happiness" />
+          </div>
+          <div class="field">
+            <label for="f-wish2">Lantern Wish #2</label>
+            <input id="f-wish2" type="text" maxlength="75" placeholder="Good health, calm mornings & loud laughs" />
+          </div>
+          <div class="field">
+            <label for="f-wish3">Lantern Wish #3</label>
+            <input id="f-wish3" type="text" maxlength="75" placeholder="Dreams turning into real memories in 2027" />
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-title">4 · Chapter 4: Secret Wax-Seal Letter</div>
+          <div class="field">
+            <label for="f-headline">Short Banner Greeting (Shown on Hero Page)</label>
+            <input id="f-headline" type="text" maxlength="95" placeholder="Here's to another unforgettable year of magic & friendship." />
+          </div>
+          <div class="field">
+            <label for="f-letter">Heartfelt Letter (Reveals when they break the wax seal!)</label>
+            <textarea id="f-letter" rows="4" maxlength="520" placeholder="Write something genuine from your heart — Hindi, Hinglish, English, or emojis all work!"></textarea>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-generate">Generate Secret Surprise Link ✨</button>
       </form>
+
+      <!-- RIGHT PREVIEW + OUTPUT -->
+      <div class="sticky-col">
+        <div class="preview-card" id="preview-card">
+          <div class="pv-eyebrow" id="pv-eyebrow">EXCLUSIVELY FOR YOUR FRIEND</div>
+          <div class="pv-year">2027</div>
+          <div class="pv-title" id="pv-title">Happy New Year ✨</div>
+          <div class="pv-msg" id="pv-msg">Here's to another unforgettable year of magic &amp; friendship.</div>
+          <div class="pv-from" id="pv-from">— FROM YOUR NAME</div>
+          <div class="chapters-list">
+            <span class="chap-tag">1. 3D Fireworks</span>
+            <span class="chap-tag">2. Memory Stars</span>
+            <span class="chap-tag">3. Wish Lanterns</span>
+            <span class="chap-tag">4. Wax-Seal Letter</span>
+            <span class="chap-tag">5. Grand Finale</span>
+          </div>
+        </div>
+
+        <div class="privacy-note">
+          <span aria-hidden="true">🛡️</span>
+          <div>
+            <strong>100% Friend-Only View:</strong> The generated link opens <em>gift.html</em> directly — your friend will see <strong>zero</strong> edit buttons, <strong>zero</strong> "create your own" prompts, and <strong>zero</strong> hint of this studio.
+          </div>
+        </div>
+
+        <div class="result-box" id="result-box">
+          <h3>Your Secret Link Is Ready! 🎉</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">Send this exact link to your friend. Preview it first if you want!</p>
+          <div class="url-display" id="url-display"></div>
+          <div class="action-row">
+            <button type="button" class="btn-sec gold" id="btn-copy">📋 Copy Link</button>
+            <button type="button" class="btn-sec" id="btn-wa">💬 WhatsApp</button>
+          </div>
+          <a class="btn-sec full" id="btn-preview" href="#" target="_blank" rel="noopener">👀 Open &amp; Preview As Friend</a>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Personalize & Share Modal -->
-  <div class="modal-backdrop" id="share-modal">
-    <div class="modal" role="dialog" aria-labelledby="share-modal-title">
-      <button class="modal-close" data-close="share-modal" aria-label="Close">✕</button>
-      <h2 id="share-modal-title">Personalize &amp; Share 💌</h2>
-      <p class="sub">Customize this 3D greeting with your friend's name and send them your own special link.</p>
-      <form id="share-form">
-        <div class="field">
-          <label for="input-to">Friend's Name</label>
-          <input id="input-to" type="text" maxlength="32" placeholder="e.g. Rahul" />
-        </div>
-        <div class="field">
-          <label for="input-from">Your Name</label>
-          <input id="input-from" type="text" maxlength="32" placeholder="e.g. Arnav" />
-        </div>
-        <div class="field">
-          <label for="input-msg">Personal Message</label>
-          <textarea id="input-msg" maxlength="160" placeholder="May 2027 bring you endless smiles, big wins, and unforgettable memories!"></textarea>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="dock-btn primary" id="btn-copy-link">📋 Copy Link</button>
-          <button type="button" class="dock-btn" id="btn-whatsapp">💬 WhatsApp</button>
-        </div>
-        <div class="share-link-box" id="share-link-box"></div>
-      </form>
-    </div>
-  </div>
+  <div class="toast" id="toast"></div>
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-
-    // ---------------------------------------------------------
-    // 1. PERSONALIZATION FROM URL PARAMS
-    // ---------------------------------------------------------
-    const params = new URLSearchParams(window.location.search);
-    const state = {
-      to: (params.get('to') || '').trim().slice(0, 32),
-      from: (params.get('from') || '').trim().slice(0, 32),
-      msg: (params.get('msg') || '').trim().slice(0, 160),
-      started: false,
-      soundOn: false,
-      autoOrbit: true,
-      interactedSky: false,
-      finaleTimer: 0,
-      celebratedMidnight: false,
-      heroMorph: 0, // 0 = nebula swirl, 1 = crisp 2027
-      heroTargetMorph: 0,
+  <script>
+    const vibes = {
+      bestie: {
+        headline: 'To the one who makes every chaotic year unforgettable.',
+        mem: [
+          'Late-night laughs that magically fixed bad days',
+          'Endless random conversations & spontaneous plans',
+          'Always having each other’s back without asking',
+        ],
+        wish: [
+          'Big dreams turning into real wins in 2027',
+          'More crazy trips, late nights & core memories',
+          'Peace of mind, great health & non-stop laughter',
+        ],
+        letter:
+          '2026 had its ups and downs, but having a friend like you made every single moment lighter and way more fun. Thank you for the honesty, the jokes, and the memories I will always keep close. Here is to entering 2027 stronger, happier, and ready for our best chapter yet!',
+      },
+      special: {
+        headline: 'Every star in this sky reminds me of how lucky I am to know you.',
+        mem: [
+          'The way your smile instantly lights up any room',
+          'Our favorite quiet talks when time slows down',
+          'Every small moment that quietly became special',
+        ],
+        wish: [
+          'A year wrapped in warmth, joy & gentle peace',
+          'Every dream in your heart coming beautifully true',
+          'Countless magical sunsets & unforgettable days',
+        ],
+        letter:
+          'As 2026 fades into midnight, I just wanted you to know how deeply grateful I am for you. You bring a kind of calm and sparkle that makes ordinary days feel golden. Wishing you a breathtaking 2027 filled with everything soft, bright, and extraordinary.',
+      },
+      sibling: {
+        headline: 'Built-in best friend, partner in chaos, and forever family.',
+        mem: [
+          'Turning boring days into comedy gold at home',
+          'All our inside jokes nobody else understands',
+          'Standing strong together no matter what happens',
+        ],
+        wish: [
+          'Huge success in everything you chase in 2027',
+          'Good health, exciting adventures & zero stress',
+          'Even better memories (and fewer arguments maybe 😄)',
+        ],
+        letter:
+          'Life gets busy, years fly by, and things keep changing — but having you by my side is the one constant I am always thankful for. I am genuinely proud of who you are becoming. May 2027 treat you kindly and bring you everything you truly deserve!',
+      },
+      squad: {
+        headline: 'Same crazy energy, bigger dreams, and louder laughs in 2027!',
+        mem: [
+          'Every unforgettable hangout that ran way past bedtime',
+          'Chaotic group chats & legendary inside jokes',
+          'Making memories we will still laugh about years later',
+        ],
+        wish: [
+          'More epic road trips, meetups & wild celebrations',
+          'Level-ups, big victories & unstoppable vibes',
+          'Staying just as real and unbreakable in 2027',
+        ],
+        letter:
+          '2026 was wild, but honestly it would have been half as fun without this crew. Thanks for every laugh, every story, and every ridiculous memory we made together. Let us make 2027 our loudest, happiest, most legendary year yet!',
+      },
     };
 
-    const defaultMsg = 'May 2027 bring you endless laughter, brave dreams, and unforgettable nights.';
-
-    function applyPersonalization() {
-      const eyebrow = document.getElementById('intro-eyebrow');
-      const subtitle = document.getElementById('intro-subtitle');
-      const hudRecipient = document.getElementById('hud-recipient');
-      const noteBox = document.getElementById('personal-note');
-      const noteMsg = document.getElementById('note-msg-text');
-      const noteFrom = document.getElementById('note-from-text');
-
-      if (state.to) {
-        eyebrow.textContent = `Especially For ${state.to}`;
-        subtitle.textContent = `Happy New Year, ${state.to} ✨`;
-        hudRecipient.textContent = `Made specially for ${state.to}`;
-      } else {
-        eyebrow.textContent = 'A Special 3D Surprise';
-        subtitle.textContent = 'Happy New Year, My Friend ✨';
-        hudRecipient.textContent = 'Wishing you magic ahead';
-      }
-
-      if (state.msg || state.from) {
-        noteMsg.textContent = `"${state.msg || defaultMsg}"`;
-        noteFrom.textContent = state.from ? `— With love, ${state.from}` : '— Happy New Year 2027';
-        if (state.started) noteBox.classList.add('visible');
-      } else {
-        noteBox.classList.remove('visible');
-      }
-
-      document.getElementById('input-to').value = state.to;
-      document.getElementById('input-from').value = state.from;
-      document.getElementById('input-msg').value = state.msg;
-    }
-    applyPersonalization();
-
-    // ---------------------------------------------------------
-    // 2. PROCEDURAL WEB AUDIO ENGINE (Zero external MP3s!)
-    // ---------------------------------------------------------
-    const audio = {
-      ctx: null,
-      master: null,
-      padGain: null,
-      noiseBuffer: null,
-      chimeTimer: null,
-      init() {
-        if (this.ctx) return;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        this.ctx = new AC();
-        this.master = this.ctx.createGain();
-        this.master.gain.value = 0.0;
-        this.master.connect(this.ctx.destination);
-
-        // Pre-build 2s white noise buffer for firework booms & crackles
-        const len = this.ctx.sampleRate * 2.0;
-        this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = this.noiseBuffer.getChannelData(0);
-        for (let i = 0; i < len; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-
-        // Soft dreamy celestial ambient pad (C major 9th chord)
-        this.padGain = this.ctx.createGain();
-        this.padGain.gain.value = 0.05;
-        const padFilter = this.ctx.createBiquadFilter();
-        padFilter.type = 'lowpass';
-        padFilter.frequency.value = 460;
-        this.padGain.connect(padFilter);
-        padFilter.connect(this.master);
-
-        const padFreqs = [130.81, 196.0, 246.94, 293.66];
-        padFreqs.forEach((f, idx) => {
-          const osc = this.ctx.createOscillator();
-          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-          osc.frequency.value = f;
-          osc.detune.value = (idx - 1.5) * 4;
-          const g = this.ctx.createGain();
-          g.gain.value = 0.25;
-          osc.connect(g);
-          g.connect(this.padGain);
-          osc.start();
-        });
-      },
-      setEnabled(on) {
-        if (on) {
-          this.init();
-          if (!this.ctx) return;
-          if (this.ctx.state === 'suspended') this.ctx.resume();
-          this.master.gain.cancelScheduledValues(this.ctx.currentTime);
-          this.master.gain.linearRampToValueAtTime(0.85, this.ctx.currentTime + 0.35);
-          if (!this.chimeTimer) {
-            this.chimeTimer = setInterval(() => this.playSparkleChime(), 1900);
-          }
-        } else if (this.ctx) {
-          this.master.gain.cancelScheduledValues(this.ctx.currentTime);
-          this.master.gain.linearRampToValueAtTime(0.0, this.ctx.currentTime + 0.25);
-        }
-      },
-      playLaunch() {
-        if (!state.soundOn || !this.ctx || !this.noiseBuffer) return;
-        const now = this.ctx.currentTime;
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const bp = this.ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.Q.value = 3.5;
-        bp.frequency.setValueAtTime(500, now);
-        bp.frequency.exponentialRampToValueAtTime(1900, now + 0.55);
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.04, now + 0.08);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-        src.connect(bp);
-        bp.connect(g);
-        g.connect(this.master);
-        src.start(now);
-        src.stop(now + 0.7);
-      },
-      playBoom(strength = 1.0, crackle = false) {
-        if (!state.soundOn || !this.ctx || !this.noiseBuffer) return;
-        const now = this.ctx.currentTime;
-
-        // Low muffled thump
-        const src = this.ctx.createBufferSource();
-        src.buffer = this.noiseBuffer;
-        const lp = this.ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(340 + Math.random() * 140, now);
-        lp.frequency.exponentialRampToValueAtTime(55, now + 0.7);
-        const g = this.ctx.createGain();
-        const vol = Math.min(0.32, 0.16 * strength);
-        g.gain.setValueAtTime(vol, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
-        src.connect(lp);
-        lp.connect(g);
-        g.connect(this.master);
-        src.start(now);
-        src.stop(now + 1.0);
-
-        // Optional golden crackle pops
-        if (crackle) {
-          for (let i = 0; i < 6; i++) {
-            const t = now + 0.18 + Math.random() * 0.65;
-            const cSrc = this.ctx.createBufferSource();
-            cSrc.buffer = this.noiseBuffer;
-            const hp = this.ctx.createBiquadFilter();
-            hp.type = 'highpass';
-            hp.frequency.value = 2400 + Math.random() * 1800;
-            const cg = this.ctx.createGain();
-            cg.gain.setValueAtTime(0.035, t);
-            cg.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
-            cSrc.connect(hp);
-            hp.connect(cg);
-            cg.connect(this.master);
-            cSrc.start(t);
-            cSrc.stop(t + 0.06);
-          }
-        }
-      },
-      playSparkleChime() {
-        if (!state.soundOn || !this.ctx || document.hidden) return;
-        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
-        const f = scale[Math.floor(Math.random() * scale.length)];
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.value = f;
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.032, now + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
-        osc.connect(g);
-        g.connect(this.master);
-        osc.start(now);
-        osc.stop(now + 2.5);
-      },
-      playWishChime() {
-        if (!state.soundOn || !this.ctx) return;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((f, idx) => {
-          const t = this.ctx.currentTime + idx * 0.11;
-          const osc = this.ctx.createOscillator();
-          osc.type = 'triangle';
-          osc.frequency.value = f;
-          const g = this.ctx.createGain();
-          g.gain.setValueAtTime(0.001, t);
-          g.gain.linearRampToValueAtTime(0.065, t + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
-          osc.connect(g);
-          g.connect(this.master);
-          osc.start(t);
-          osc.stop(t + 1.9);
-        });
-      }
+    const themeColors = {
+      gold: { accent: '#f6d58e', glow: 'rgba(246, 213, 142, 0.34)' },
+      rose: { accent: '#f598b5', glow: 'rgba(245, 152, 181, 0.36)' },
+      sapphire: { accent: '#74d0ff', glow: 'rgba(116, 208, 255, 0.34)' },
+      emerald: { accent: '#6ee7b7', glow: 'rgba(110, 231, 183, 0.32)' },
     };
 
-    // ---------------------------------------------------------
-    // 3. THREE.JS SCENE, RENDERER, BLOOM, CONTROLS
-    // ---------------------------------------------------------
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x040614, 0.0046);
+    let selectedVibe = 'bestie';
+    let selectedTheme = 'gold';
+    let currentUrl = '';
 
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 600);
-    const introCamPos = new THREE.Vector3(0, 14, 102);
-    const targetCamPos = new THREE.Vector3(0, 6.2, 62);
-    camera.position.copy(introCamPos);
+    const el = (id) => document.getElementById(id);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: 'high-performance',
-      alpha: false,
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.92;
-    container.appendChild(renderer.domElement);
-
-    // Subtle cinema bloom tuned for crisp deep midnight sky
-    let composer = null;
-    try {
-      composer = new EffectComposer(renderer);
-      composer.addPass(new RenderPass(scene, camera));
-      const bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(window.innerWidth, window.innerHeight),
-        0.38, // crisp, non-washed bloom strength
-        0.32, // tight glow radius
-        0.58  // only bright highlights/sparks bloom
-      );
-      composer.addPass(bloomPass);
-      composer.addPass(new OutputPass());
-    } catch (err) {
-      composer = null;
+    function applyVibeDefaults(vibeKey, force = false) {
+      const v = vibes[vibeKey];
+      if (!v) return;
+      if (force || !el('f-headline').value) el('f-headline').value = v.headline;
+      if (force || !el('f-mem1').value) el('f-mem1').value = v.mem[0];
+      if (force || !el('f-mem2').value) el('f-mem2').value = v.mem[1];
+      if (force || !el('f-mem3').value) el('f-mem3').value = v.mem[2];
+      if (force || !el('f-wish1').value) el('f-wish1').value = v.wish[0];
+      if (force || !el('f-wish2').value) el('f-wish2').value = v.wish[1];
+      if (force || !el('f-wish3').value) el('f-wish3').value = v.wish[2];
+      if (force || !el('f-letter').value) el('f-letter').value = v.letter;
+      updatePreview();
     }
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
-    controls.enablePan = false;
-    controls.minDistance = 30;
-    controls.maxDistance = 108;
-    controls.minPolarAngle = Math.PI * 0.22;
-    controls.maxPolarAngle = Math.PI * 0.51; // stay above the lake
-    controls.target.set(0, 9.2, 0);
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.32;
+    function updatePreview() {
+      const to = el('f-to').value.trim();
+      const from = el('f-from').value.trim();
+      const headline = el('f-headline').value.trim() || vibes[selectedVibe].headline;
+      const tc = themeColors[selectedTheme];
 
-    // ---------------------------------------------------------
-    // 4. SHARED GLOW SPRITE TEXTURE
-    // ---------------------------------------------------------
-    function createGlowTexture(inner = 'rgba(255,255,255,1)', mid = 'rgba(255,220,150,0.45)') {
-      const c = document.createElement('canvas');
-      c.width = 64;
-      c.height = 64;
-      const ctx = c.getContext('2d');
-      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      g.addColorStop(0.0, inner);
-      g.addColorStop(0.28, mid);
-      g.addColorStop(0.62, 'rgba(255,190,100,0.08)');
-      g.addColorStop(1.0, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 64, 64);
-      const tex = new THREE.CanvasTexture(c);
-      tex.needsUpdate = true;
-      return tex;
-    }
-    const glowTex = createGlowTexture();
+      const card = el('preview-card');
+      card.style.setProperty('--pv-accent', tc.accent);
+      card.style.setProperty('--pv-glow', tc.glow);
 
-    // ---------------------------------------------------------
-    // 5. MIDNIGHT SKY DOME (GLSL Aurora + Nebula Gradient)
-    // ---------------------------------------------------------
-    const skyGeo = new THREE.SphereGeometry(280, 32, 24);
-    const skyMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        uTime: { value: 0 },
-      },
-      vertexShader: `
-        varying vec3 vWorldPos;
-        void main() {
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldPos = wp.xyz;
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }
-      `,
-      fragmentShader: `
-        uniform float uTime;
-        varying vec3 vWorldPos;
-        void main() {
-          vec3 d = normalize(vWorldPos);
-          float above = clamp(d.y, 0.0, 1.0);
-
-          vec3 zenith = vec3(0.004, 0.007, 0.028);
-          vec3 midSky = vec3(0.012, 0.018, 0.068);
-          vec3 horizon = vec3(0.042, 0.032, 0.095);
-          vec3 warmGlow = vec3(0.14, 0.068, 0.075);
-
-          vec3 col = mix(horizon, midSky, smoothstep(0.0, 0.28, above));
-          col = mix(col, zenith, smoothstep(0.22, 0.85, above));
-
-          // Soft warm horizon celebration glow
-          float band = exp(-pow(abs(d.y) * 9.0, 2.0));
-          float wave = 0.5 + 0.5 * sin(d.x * 3.0 + uTime * 0.15) * cos(d.z * 2.5 - uTime * 0.12);
-          col += warmGlow * band * (0.18 + 0.08 * wave);
-
-          // Subtle velvet aurora ribbon high in the sky
-          float aurora = sin(d.x * 4.5 + uTime * 0.2 + sin(d.z * 3.2 + uTime * 0.16)) * 0.5 + 0.5;
-          float aMask = smoothstep(0.18, 0.42, above) * smoothstep(0.78, 0.42, above);
-          vec3 auroraCol = mix(vec3(0.02, 0.09, 0.22), vec3(0.16, 0.05, 0.20), aurora);
-          col += auroraCol * aurora * aMask * 0.14;
-
-          if (d.y < 0.0) {
-            col = mix(horizon * 0.65, vec3(0.003, 0.005, 0.018), clamp(-d.y * 5.0, 0.0, 1.0));
-          }
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `,
-    });
-    scene.add(new THREE.Mesh(skyGeo, skyMat));
-
-    // ---------------------------------------------------------
-    // 6. TWINKLING STARFIELD
-    // ---------------------------------------------------------
-    const starCount = 2400;
-    const starPos = new Float32Array(starCount * 3);
-    const starCol = new Float32Array(starCount * 3);
-    const starSize = new Float32Array(starCount);
-    const starPhase = new Float32Array(starCount);
-    const starPalette = [
-      new THREE.Color('#fff5dd'),
-      new THREE.Color('#d7e7ff'),
-      new THREE.Color('#ffdca8'),
-      new THREE.Color('#f7d9e8'),
-      new THREE.Color('#ffffff'),
-    ];
-    for (let i = 0; i < starCount; i++) {
-      const r = 135 + Math.random() * 115;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 0.94); // keep mostly above horizon
-      starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      starPos[i * 3 + 1] = Math.abs(r * Math.cos(phi)) - 6;
-      starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
-
-      const c = starPalette[Math.floor(Math.random() * starPalette.length)];
-      starCol[i * 3] = c.r;
-      starCol[i * 3 + 1] = c.g;
-      starCol[i * 3 + 2] = c.b;
-      starSize[i] = 1.4 + Math.random() * 3.4;
-      starPhase[i] = Math.random() * Math.PI * 2;
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
-    starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSize, 1));
-    starGeo.setAttribute('aPhase', new THREE.BufferAttribute(starPhase, 1));
-    const starMat = new THREE.ShaderMaterial({
-      uniforms: {
-        uTime: { value: 0 },
-        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      vertexColors: true,
-      vertexShader: `
-        attribute float aSize;
-        attribute float aPhase;
-        uniform float uTime;
-        uniform float uPixelRatio;
-        varying vec3 vColor;
-        varying float vTwinkle;
-        void main() {
-          vColor = color;
-          vTwinkle = 0.55 + 0.45 * sin(uTime * 1.9 + aPhase);
-          vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          gl_PointSize = aSize * uPixelRatio * (185.0 / -mv.z) * (0.75 + 0.35 * vTwinkle);
-          gl_Position = projectionMatrix * mv;
-        }
-      `,
-      fragmentShader: `
-        varying vec3 vColor;
-        varying float vTwinkle;
-        void main() {
-          float d = length(gl_PointCoord - 0.5);
-          if (d > 0.5) discard;
-          float core = smoothstep(0.5, 0.0, d);
-          gl_FragColor = vec4(vColor, core * core * vTwinkle);
-        }
-      `,
-    });
-    scene.add(new THREE.Points(starGeo, starMat));
-
-    // ---------------------------------------------------------
-    // 7. REFLECTIVE MIDNIGHT WATER SURFACE
-    // ---------------------------------------------------------
-    const waterY = -12.5;
-    const waterGeo = new THREE.PlaneGeometry(460, 460, 1, 1);
-    const waterUniforms = {
-      uTime: { value: 0 },
-      uFlashPos1: { value: new THREE.Vector3(0, 15, -20) },
-      uFlashCol1: { value: new THREE.Color('#ffd37a') },
-      uFlashInt1: { value: 0.25 },
-      uFlashPos2: { value: new THREE.Vector3(-25, 18, -30) },
-      uFlashCol2: { value: new THREE.Color('#ff8bb5') },
-      uFlashInt2: { value: 0.0 },
-      uFlashPos3: { value: new THREE.Vector3(25, 18, -30) },
-      uFlashCol3: { value: new THREE.Color('#6fe0ff') },
-      uFlashInt3: { value: 0.0 },
-    };
-    const waterMat = new THREE.ShaderMaterial({
-      uniforms: waterUniforms,
-      transparent: false,
-      vertexShader: `
-        varying vec3 vWorldPos;
-        void main() {
-          vec4 wp = modelMatrix * vec4(position, 1.0);
-          vWorldPos = wp.xyz;
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }
-      `,
-      fragmentShader: `
-        uniform float uTime;
-        uniform vec3 uFlashPos1; uniform vec3 uFlashCol1; uniform float uFlashInt1;
-        uniform vec3 uFlashPos2; uniform vec3 uFlashCol2; uniform float uFlashInt2;
-        uniform vec3 uFlashPos3; uniform vec3 uFlashCol3; uniform float uFlashInt3;
-        varying vec3 vWorldPos;
-
-        float organicRipple(vec2 p) {
-          float w1 = sin(p.y * 0.72 + uTime * 1.45 + sin(p.x * 0.18 + uTime * 0.42) * 2.6);
-          float w2 = sin(p.y * 1.38 - uTime * 1.05 + cos(p.x * 0.31 - uTime * 0.35) * 1.9);
-          float w3 = cos(p.x * 0.42 + p.y * 0.55 + uTime * 0.9);
-          return smoothstep(-0.6, 1.0, (w1 * 0.5 + w2 * 0.3 + w3 * 0.2));
-        }
-
-        float shimmerPool(vec2 p, vec3 fPos, float fInt) {
-          float dx = (p.x - fPos.x) * 0.068;
-          float dz = (p.y - fPos.z) * 0.022;
-          float dist2 = dx * dx + dz * dz;
-          float spark = 0.22 + 0.78 * pow(organicRipple(p), 2.2);
-          return exp(-dist2) * min(fInt, 0.72) * spark * 0.34;
-        }
-
-        void main() {
-          vec2 p = vWorldPos.xz;
-          float dist = length(p);
-          vec3 base = mix(vec3(0.005, 0.008, 0.032), vec3(0.003, 0.004, 0.016), smoothstep(10.0, 175.0, dist));
-
-          float rip = organicRipple(p);
-
-          // Delicate golden reflection shimmer beneath floating 2027
-          float centerStreak = exp(-pow(p.x * 0.058, 2.0)) * exp(-pow((p.y + 4.0) * 0.022, 2.0));
-          vec3 col = base + vec3(0.75, 0.50, 0.18) * centerStreak * pow(rip, 2.0) * 0.17;
-
-          // Subtle midnight blue water glint
-          col += vec3(0.018, 0.026, 0.065) * rip * exp(-dist * 0.012);
-
-          // Live firework burst reflections
-          col += uFlashCol1 * shimmerPool(p, uFlashPos1, uFlashInt1);
-          col += uFlashCol2 * shimmerPool(p, uFlashPos2, uFlashInt2);
-          col += uFlashCol3 * shimmerPool(p, uFlashPos3, uFlashInt3);
-
-          // Seamless misty horizon blend
-          col = mix(col, vec3(0.036, 0.026, 0.075), smoothstep(68.0, 195.0, dist));
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `,
-    });
-    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    waterMesh.rotation.x = -Math.PI / 2;
-    waterMesh.position.y = waterY;
-    scene.add(waterMesh);
-
-    // ---------------------------------------------------------
-    // 8. DISTANT SILHOUETTED BAY SKYLINE + TWINKLING WINDOWS
-    // ---------------------------------------------------------
-    const skylineGroup = new THREE.Group();
-    const bldgMat = new THREE.MeshBasicMaterial({ color: 0x050612 });
-    const winPositions = [];
-    const winColors = [];
-    const winColorA = new THREE.Color('#ffd38a');
-    const winColorB = new THREE.Color('#ffecc4');
-    const winColorC = new THREE.Color('#8cd2ff');
-
-    const bldgCount = 112;
-    const skylineRadius = 118;
-    for (let i = 0; i < bldgCount; i++) {
-      const angle = (i / bldgCount) * Math.PI * 2;
-      const w = 2.6 + Math.random() * 4.4;
-      // Sleek, low bay skyline so floating "2027" sits majestically above it
-      const h = 2.2 + Math.pow(Math.random(), 2.2) * 11.2;
-      const d = 2.8 + Math.random() * 3.6;
-      const x = Math.cos(angle) * (skylineRadius + (Math.random() - 0.5) * 9);
-      const z = Math.sin(angle) * (skylineRadius + (Math.random() - 0.5) * 9);
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bldgMat);
-      mesh.position.set(x, waterY + h / 2 - 0.25, z);
-      mesh.lookAt(0, waterY + h / 2 - 0.25, 0);
-      skylineGroup.add(mesh);
-
-      // Warm city lights facing inward
-      const lightCount = Math.floor(h * 1.45);
-      for (let r = 0; r < lightCount; r++) {
-        if (Math.random() < 0.35) continue;
-        const offset = (Math.random() - 0.5) * (w * 0.72);
-        const tangentX = -Math.sin(angle) * offset;
-        const tangentZ = Math.cos(angle) * offset;
-        const inward = 0.962;
-        winPositions.push(x * inward + tangentX, waterY + 0.55 + Math.random() * (h - 0.95), z * inward + tangentZ);
-        const pick = Math.random();
-        const c = pick < 0.65 ? winColorA : pick < 0.9 ? winColorB : winColorC;
-        winColors.push(c.r, c.g, c.b);
-      }
-    }
-    const winGeo = new THREE.BufferGeometry();
-    winGeo.setAttribute('position', new THREE.Float32BufferAttribute(winPositions, 3));
-    winGeo.setAttribute('color', new THREE.Float32BufferAttribute(winColors, 3));
-    const winMat = new THREE.PointsMaterial({
-      size: 0.92,
-      map: glowTex,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.85,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    skylineGroup.add(new THREE.Points(winGeo, winMat));
-    scene.add(skylineGroup);
-
-    // ---------------------------------------------------------
-    // 9. HERO 3D PARTICLE SCULPTURE: "2027" + ORBITAL RINGS
-    // ---------------------------------------------------------
-    const heroGroup = new THREE.Group();
-    heroGroup.position.set(0, 12.2, 0);
-    scene.add(heroGroup);
-
-    function sampleTextParticles(text, opts = {}) {
-      const cw = opts.width || 1024;
-      const ch = opts.height || 320;
-      const c = document.createElement('canvas');
-      c.width = cw;
-      c.height = ch;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, cw, ch);
-      ctx.fillStyle = '#fff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = opts.font || '700 220px "Cinzel", Georgia, serif';
-      ctx.fillText(text, cw / 2, ch / 2);
-
-      const img = ctx.getImageData(0, 0, cw, ch).data;
-      const pts = [];
-      const step = opts.step || 5;
-      const scaleX = opts.scaleX || 0.044;
-      const scaleY = opts.scaleY || 0.044;
-      const depth = opts.depth || 2.1;
-
-      for (let y = 0; y < ch; y += step) {
-        for (let x = 0; x < cw; x += step) {
-          const alpha = img[(y * cw + x) * 4];
-          if (alpha > 110) {
-            const px = (x - cw / 2) * scaleX;
-            const py = (ch / 2 - y) * scaleY;
-            // Thick 3D sculpted relief: front, core & back layers
-            const layers = Math.random() < 0.42 ? 2 : 1;
-            for (let l = 0; l < layers; l++) {
-              const pz = (Math.random() - 0.5) * depth;
-              pts.push(new THREE.Vector3(px, py, pz));
-            }
-          }
-        }
-      }
-      return pts;
+      el('pv-eyebrow').textContent = to ? `EXCLUSIVELY FOR ${to.toUpperCase()}` : 'EXCLUSIVELY FOR YOUR FRIEND';
+      el('pv-title').textContent = to ? `Happy New Year, ${to} ✨` : 'Happy New Year ✨';
+      el('pv-msg').textContent = headline;
+      el('pv-from').textContent = from ? `— FROM ${from.toUpperCase()}` : '— FROM YOUR NAME';
     }
 
-    const heroTargets = sampleTextParticles('2027', {
-      width: 1120,
-      height: 360,
-      font: '700 280px Georgia, "Times New Roman", serif',
-      step: 5,
-      scaleX: 0.036,
-      scaleY: 0.036,
-      depth: 2.2,
+    // UTF-8 safe base64url encoder
+    function encodeGift(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function showToast(msg) {
+      const t = el('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // Vibe pill click
+    document.querySelectorAll('#vibe-pills .pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#vibe-pills .pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedVibe = btn.dataset.vibe;
+        applyVibeDefaults(selectedVibe, true);
+      });
     });
 
-    const heroCount = heroTargets.length;
-    const heroPositions = new Float32Array(heroCount * 3);
-    const heroScatter = new Float32Array(heroCount * 3);
-    const heroTargetArr = new Float32Array(heroCount * 3);
-    const heroColors = new Float32Array(heroCount * 3);
-    const heroSeeds = new Float32Array(heroCount);
-
-    const goldGrad = [
-      new THREE.Color('#fff9ea'),
-      new THREE.Color('#f9dd96'),
-      new THREE.Color('#ebb854'),
-      new THREE.Color('#f5b4c2'), // touch of champagne rose
-      new THREE.Color('#ffdfb0'),
-    ];
-
-    for (let i = 0; i < heroCount; i++) {
-      const t = heroTargets[i];
-      heroTargetArr[i * 3] = t.x;
-      heroTargetArr[i * 3 + 1] = t.y;
-      heroTargetArr[i * 3 + 2] = t.z;
-
-      // Swirling galaxy nebula scatter position
-      const r = 10 + Math.random() * 28;
-      const a = Math.random() * Math.PI * 2;
-      const yS = (Math.random() - 0.5) * 18;
-      heroScatter[i * 3] = Math.cos(a) * r;
-      heroScatter[i * 3 + 1] = yS;
-      heroScatter[i * 3 + 2] = Math.sin(a) * r;
-
-      heroPositions[i * 3] = heroScatter[i * 3];
-      heroPositions[i * 3 + 1] = heroScatter[i * 3 + 1];
-      heroPositions[i * 3 + 2] = heroScatter[i * 3 + 2];
-
-      // Gradient from bright champagne top to warm amber gold bottom
-      const vNorm = THREE.MathUtils.clamp((t.y + 4.5) / 9.0, 0, 1);
-      const baseC = vNorm > 0.65
-        ? goldGrad[0].clone().lerp(goldGrad[1], (1 - vNorm) / 0.35)
-        : goldGrad[1].clone().lerp(goldGrad[2], 1 - vNorm / 0.65);
-      if (Math.random() < 0.14) baseC.lerp(goldGrad[3], 0.55);
-      heroColors[i * 3] = baseC.r;
-      heroColors[i * 3 + 1] = baseC.g;
-      heroColors[i * 3 + 2] = baseC.b;
-
-      heroSeeds[i] = Math.random() * Math.PI * 2;
-    }
-
-    const heroGeo = new THREE.BufferGeometry();
-    heroGeo.setAttribute('position', new THREE.BufferAttribute(heroPositions, 3));
-    heroGeo.setAttribute('color', new THREE.BufferAttribute(heroColors, 3));
-    const heroMat = new THREE.PointsMaterial({
-      size: 0.38,
-      map: glowTex,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.94,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const heroPoints = new THREE.Points(heroGeo, heroMat);
-    heroGroup.add(heroPoints);
-
-    // Crisp floating subtitle banner "HAPPY NEW YEAR" above 2027
-    function createTextBanner(text, width = 28, height = 5.5) {
-      const c = document.createElement('canvas');
-      c.width = 1024;
-      c.height = 192;
-      const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.shadowColor = 'rgba(218, 160, 62, 0.55)';
-      ctx.shadowBlur = 10;
-      ctx.font = '600 66px "Cinzel", Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const grad = ctx.createLinearGradient(0, 44, 0, 148);
-      grad.addColorStop(0, '#fff2cf');
-      grad.addColorStop(0.55, '#e8bc62');
-      grad.addColorStop(1, '#bd802c');
-      ctx.fillStyle = grad;
-      ctx.fillText(text.split('').join(' '), c.width / 2, c.height / 2);
-      const tex = new THREE.CanvasTexture(c);
-      tex.needsUpdate = true;
-      const mat = new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        side: THREE.DoubleSide,
+    // Theme pill click
+    document.querySelectorAll('#theme-pills .pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#theme-pills .pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedTheme = btn.dataset.theme;
+        updatePreview();
       });
-      return new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
-    }
-
-    const bannerMesh = createTextBanner('HAPPY NEW YEAR', 27, 5.0);
-    bannerMesh.position.set(0, 7.6, 0);
-    heroGroup.add(bannerMesh);
-
-    const subBannerMesh = createTextBanner('WELCOME TO MAGIC', 15.5, 2.8);
-    subBannerMesh.position.set(0, -6.8, 0);
-    heroGroup.add(subBannerMesh);
-
-    // Elegant wide Saturn-like golden orbital rings below/around "2027" (never slicing text)
-    const ringGroup = new THREE.Group();
-    const ring1 = new THREE.Mesh(
-      new THREE.TorusGeometry(24.5, 0.065, 16, 128),
-      new THREE.MeshBasicMaterial({ color: 0xebb95e, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending })
-    );
-    ring1.rotation.x = Math.PI * 0.49;
-    ring1.position.y = -4.2;
-    ringGroup.add(ring1);
-
-    const ring2 = new THREE.Mesh(
-      new THREE.TorusGeometry(28.5, 0.04, 16, 128),
-      new THREE.MeshBasicMaterial({ color: 0xd98fa6, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending })
-    );
-    ring2.rotation.x = Math.PI * 0.46;
-    ring2.rotation.y = 0.14;
-    ring2.position.y = -4.6;
-    ringGroup.add(ring2);
-
-    // Orbiting sparkle beads along lower halo ring
-    const beadCount = 140;
-    const beadPos = new Float32Array(beadCount * 3);
-    for (let i = 0; i < beadCount; i++) {
-      const a = (i / beadCount) * Math.PI * 2;
-      const r = 24.5 + (Math.random() - 0.5) * 0.7;
-      beadPos[i * 3] = Math.cos(a) * r;
-      beadPos[i * 3 + 1] = Math.sin(a) * r;
-      beadPos[i * 3 + 2] = (Math.random() - 0.5) * 0.5;
-    }
-    const beadGeo = new THREE.BufferGeometry();
-    beadGeo.setAttribute('position', new THREE.BufferAttribute(beadPos, 3));
-    const beadPts = new THREE.Points(
-      beadGeo,
-      new THREE.PointsMaterial({
-        size: 0.52,
-        color: 0xffd788,
-        map: glowTex,
-        transparent: true,
-        opacity: 0.85,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    beadPts.rotation.copy(ring1.rotation);
-    beadPts.position.copy(ring1.position);
-    ringGroup.add(beadPts);
-    heroGroup.add(ringGroup);
-
-    // Ambient floating gold fairy dust around center
-    const dustCount = 340;
-    const dustPos = new Float32Array(dustCount * 3);
-    for (let i = 0; i < dustCount; i++) {
-      dustPos[i * 3] = (Math.random() - 0.5) * 86;
-      dustPos[i * 3 + 1] = Math.random() * 42 - 10;
-      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 76;
-    }
-    const dustGeo = new THREE.BufferGeometry();
-    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-    const dustPoints = new THREE.Points(
-      dustGeo,
-      new THREE.PointsMaterial({
-        size: 0.42,
-        color: 0xffdea0,
-        map: glowTex,
-        transparent: true,
-        opacity: 0.55,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    scene.add(dustPoints);
-
-    // ---------------------------------------------------------
-    // 10. FLOATING 3D SKY LANTERNS (AMBIENT + USER WISHES)
-    // ---------------------------------------------------------
-    const lanterns = [];
-    const lanternGeo = new THREE.CylinderGeometry(0.62, 0.42, 1.38, 12, 1, false);
-
-    function createLantern(isWish = false) {
-      const grp = new THREE.Group();
-      const bodyColor = isWish ? 0xffbe55 : new THREE.Color().setHSL(0.08 + Math.random() * 0.035, 0.92, 0.62);
-      const bodyMat = new THREE.MeshBasicMaterial({
-        color: bodyColor,
-        transparent: true,
-        opacity: isWish ? 0.96 : 0.78,
-      });
-      const body = new THREE.Mesh(lanternGeo, bodyMat);
-      grp.add(body);
-
-      // Glowing soft outer aura sprite
-      const spriteMat = new THREE.SpriteMaterial({
-        map: glowTex,
-        color: isWish ? 0xffd27a : 0xff9a44,
-        transparent: true,
-        opacity: isWish ? 0.95 : 0.58,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      const aura = new THREE.Sprite(spriteMat);
-      aura.scale.set(isWish ? 5.6 : 3.2, isWish ? 5.6 : 3.2, 1);
-      grp.add(aura);
-
-      if (isWish) {
-        grp.position.set((Math.random() - 0.5) * 6, -7.5, 22);
-        grp.scale.setScalar(1.38);
-      } else {
-        const ang = Math.random() * Math.PI * 2;
-        const rad = 26 + Math.random() * 58;
-        grp.position.set(Math.cos(ang) * rad, -9 + Math.random() * 44, Math.sin(ang) * rad);
-        grp.scale.setScalar(0.55 + Math.random() * 0.62);
-      }
-
-      scene.add(grp);
-      lanterns.push({
-        grp,
-        speed: isWish ? 2.4 : 0.45 + Math.random() * 0.55,
-        swayAmp: 0.45 + Math.random() * 0.6,
-        swayFreq: 0.45 + Math.random() * 0.4,
-        phase: Math.random() * Math.PI * 2,
-        isWish,
-      });
-      return grp;
-    }
-    for (let i = 0; i < 22; i++) createLantern(false);
-
-    // ---------------------------------------------------------
-    // 11. SHOOTING STARS
-    // ---------------------------------------------------------
-    const meteors = [];
-    function spawnMeteor() {
-      const start = new THREE.Vector3(
-        (Math.random() - 0.5) * 140,
-        42 + Math.random() * 35,
-        -60 - Math.random() * 75
-      );
-      const dir = new THREE.Vector3(1.1 + Math.random() * 0.4, -0.45 - Math.random() * 0.2, 0).normalize();
-      const tailLen = 14 + Math.random() * 10;
-      const geo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(0, 0, 0),
-        dir.clone().multiplyScalar(-tailLen),
-      ]);
-      const mat = new THREE.LineBasicMaterial({
-        color: 0xfff0c8,
-        transparent: true,
-        opacity: 0.9,
-        blending: THREE.AdditiveBlending,
-      });
-      const line = new THREE.Line(geo, mat);
-      line.position.copy(start);
-      scene.add(line);
-      meteors.push({ line, dir, speed: 68 + Math.random() * 32, life: 1.0 });
-    }
-
-    // ---------------------------------------------------------
-    // 12. CINEMA-GRADE 3D FIREWORKS ENGINE
-    // ---------------------------------------------------------
-    const fireworks = [];
-    const rockets = [];
-    const flashPool = []; // tracks active water reflections
-
-    const fireworkPalettes = [
-      ['#fff5d6', '#f6c85f', '#e89535'], // Champagne Gold
-      ['#ffd9e6', '#ff7aa8', '#d9488a'], // Rose Quartz
-      ['#d6f6ff', '#5ad8ff', '#a884ff'], // Electric Aurora
-      ['#ffe8b0', '#ff6e54', '#ffd369'], // Ruby & Gold
-      ['#d4ffec', '#5cf0c2', '#fff0be'], // Emerald Pearl
-      ['#f7d9ff', '#c27dff', '#ffdf8c'], // Royal Amethyst
-    ];
-
-    function addFlash(pos, colorHex, intensity = 0.72) {
-      flashPool.push({ pos: pos.clone(), col: new THREE.Color(colorHex), intensity });
-      if (flashPool.length > 3) flashPool.shift();
-    }
-
-    function explodeFirework(origin, palette, type) {
-      const pCount = type === 'willow' ? 150 : type === 'heart' ? 120 : type === 'double' ? 170 : 140;
-      const positions = new Float32Array(pCount * 3);
-      const colors = new Float32Array(pCount * 3);
-      const velocities = [];
-      const colObjs = palette.map((h) => new THREE.Color(h));
-
-      for (let i = 0; i < pCount; i++) {
-        positions[i * 3] = origin.x;
-        positions[i * 3 + 1] = origin.y;
-        positions[i * 3 + 2] = origin.z;
-
-        let dir = new THREE.Vector3();
-        let speed = 10 + Math.random() * 14;
-
-        if (type === 'heart') {
-          const t = (i / pCount) * Math.PI * 2;
-          const hx = 16 * Math.pow(Math.sin(t), 3);
-          const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-          dir.set(hx, hy, (Math.random() - 0.5) * 2.2).normalize();
-          speed = 11.5 + Math.random() * 2.8;
-        } else if (type === 'double') {
-          const isOuter = i < pCount * 0.62;
-          const theta = Math.random() * Math.PI * 2;
-          const phi = Math.acos(2 * Math.random() - 1);
-          dir.set(
-            Math.sin(phi) * Math.cos(theta),
-            Math.cos(phi),
-            Math.sin(phi) * Math.sin(theta)
-          );
-          speed = isOuter ? 16 + Math.random() * 4.5 : 7.5 + Math.random() * 3.0;
-        } else if (type === 'ring') {
-          const a = (i / pCount) * Math.PI * 2;
-          dir.set(Math.cos(a), (Math.random() - 0.5) * 0.25, Math.sin(a) * 0.45).normalize();
-          speed = 14 + Math.random() * 3.5;
-        } else {
-          // Chrysanthemum or Willow sphere
-          const theta = Math.random() * Math.PI * 2;
-          const phi = Math.acos(2 * Math.random() - 1);
-          dir.set(
-            Math.sin(phi) * Math.cos(theta),
-            Math.cos(phi),
-            Math.sin(phi) * Math.sin(theta)
-          );
-          speed = type === 'willow' ? 8 + Math.random() * 9.5 : 9 + Math.random() * 12;
-        }
-
-        velocities.push(dir.multiplyScalar(speed));
-
-        const chosen = type === 'double'
-          ? (i < pCount * 0.62 ? colObjs[1] : colObjs[0])
-          : colObjs[Math.floor(Math.random() * colObjs.length)];
-        colors[i * 3] = chosen.r;
-        colors[i * 3 + 1] = chosen.g;
-        colors[i * 3 + 2] = chosen.b;
-      }
-
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-      const mat = new THREE.PointsMaterial({
-        size: type === 'willow' ? 1.12 : 1.32,
-        map: glowTex,
-        vertexColors: true,
-        transparent: true,
-        opacity: 1,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-
-      const points = new THREE.Points(geo, mat);
-      scene.add(points);
-
-      // Brief bright flash core sprite
-      const flashMat = new THREE.SpriteMaterial({
-        map: glowTex,
-        color: colObjs[0],
-        transparent: true,
-        opacity: 0.9,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      const flashSprite = new THREE.Sprite(flashMat);
-      flashSprite.position.copy(origin);
-      flashSprite.scale.set(9, 9, 1);
-      scene.add(flashSprite);
-
-      fireworks.push({
-        points,
-        geo,
-        mat,
-        flashSprite,
-        velocities,
-        life: 1.0,
-        decay: type === 'willow' ? 0.34 : 0.56,
-        drag: type === 'willow' ? 0.952 : 0.968,
-        gravity: type === 'willow' ? -4.8 : -7.2,
-        twinkle: type === 'willow' || Math.random() < 0.45,
-      });
-
-      addFlash(origin, palette[1], type === 'willow' ? 0.65 : 0.85);
-      audio.playBoom(type === 'heart' ? 1.15 : 0.95, Math.random() < 0.55);
-    }
-
-    function launchFirework(targetPos = null, forceType = null) {
-      const palette = fireworkPalettes[Math.floor(Math.random() * fireworkPalettes.length)];
-      const types = ['chrysanthemum', 'willow', 'double', 'heart', 'ring'];
-      const type = forceType || (Math.random() < 0.16 ? 'heart' : types[Math.floor(Math.random() * types.length)]);
-
-      const target = targetPos ? targetPos.clone() : new THREE.Vector3(
-        (Math.random() - 0.5) * 68,
-        15 + Math.random() * 20,
-        -24 - Math.random() * 34
-      );
-      const start = new THREE.Vector3(target.x + (Math.random() - 0.5) * 6, waterY, target.z);
-
-      const dotGeo = new THREE.BufferGeometry().setFromPoints([start]);
-      const dotMat = new THREE.PointsMaterial({
-        size: 1.25,
-        color: 0xffe8b5,
-        map: glowTex,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      const dot = new THREE.Points(dotGeo, dotMat);
-      scene.add(dot);
-
-      rockets.push({
-        dot,
-        dotGeo,
-        start,
-        target,
-        progress: 0,
-        speed: 1.15 + Math.random() * 0.42,
-        palette,
-        type,
-      });
-      audio.playLaunch();
-    }
-
-    function triggerGrandFinale() {
-      state.finaleTimer = 4.6;
-      showStatus('🎆 Grand Finale Launched!');
-      // Immediate triple volley
-      launchFirework(new THREE.Vector3(-22, 22, -26), 'willow');
-      launchFirework(new THREE.Vector3(0, 26, -24), 'heart');
-      launchFirework(new THREE.Vector3(22, 22, -26), 'double');
-    }
-
-    // ---------------------------------------------------------
-    // 13. TAP / CLICK SKY TO LAUNCH CUSTOM FIREWORKS
-    // ---------------------------------------------------------
-    const raycaster = new THREE.Raycaster();
-    const pointerNDC = new THREE.Vector2();
-    const skyPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 22);
-    let pointerDownPos = { x: 0, y: 0 };
-
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      pointerDownPos = { x: e.clientX, y: e.clientY };
     });
 
-    renderer.domElement.addEventListener('pointerup', (e) => {
-      if (!state.started) return;
-      const dx = e.clientX - pointerDownPos.x;
-      const dy = e.clientY - pointerDownPos.y;
-      if (Math.hypot(dx, dy) > 9) return; // user was dragging/orbiting
-
-      pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(pointerNDC, camera);
-      const hit = new THREE.Vector3();
-      if (raycaster.ray.intersectPlane(skyPlane, hit)) {
-        hit.y = Math.max(4, Math.min(36, hit.y));
-        hit.x = Math.max(-52, Math.min(52, hit.x));
-        launchFirework(hit);
-        if (!state.interactedSky) {
-          state.interactedSky = true;
-          document.getElementById('sky-hint').classList.add('fade');
-        }
-      }
+    ['f-to', 'f-from', 'f-headline'].forEach((id) => {
+      el(id).addEventListener('input', updatePreview);
     });
 
-    // Subtle mouse parallax on hero group
-    const pointerSmooth = { x: 0, y: 0 };
-    const pointerRaw = { x: 0, y: 0 };
-    window.addEventListener('pointermove', (e) => {
-      pointerRaw.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointerRaw.y = -(e.clientY / window.innerHeight) * 2 + 1;
-    });
-
-    // ---------------------------------------------------------
-    // 14. LIVE COUNTDOWN TO JAN 1, 2027
-    // ---------------------------------------------------------
-    const targetMidnight = new Date(2027, 0, 1, 0, 0, 0).getTime();
-    const countdownPill = document.getElementById('countdown-pill');
-
-    function updateCountdown() {
-      const diff = targetMidnight - Date.now();
-      if (diff <= 0) {
-        countdownPill.textContent = '🎉 Welcome 2027!';
-        if (state.started && !state.celebratedMidnight) {
-          state.celebratedMidnight = true;
-          triggerGrandFinale();
-        }
+    // Generate link
+    el('creator-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const to = el('f-to').value.trim();
+      const from = el('f-from').value.trim();
+      if (!to || !from) {
+        showToast('Please enter both names!');
         return;
       }
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      const pad = (n) => String(n).padStart(2, '0');
-      countdownPill.textContent = d > 0
-        ? `⏳ ${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`
-        : `⏳ ${pad(h)}:${pad(m)}:${pad(s)} to 2027`;
-    }
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
 
-    // ---------------------------------------------------------
-    // 15. UI EVENTS & MODALS
-    // ---------------------------------------------------------
-    let statusTimer = null;
-    function showStatus(msg) {
-      const el = document.getElementById('status-toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(statusTimer);
-      statusTimer = setTimeout(() => el.classList.remove('show'), 2600);
-    }
+      const v = vibes[selectedVibe];
+      const payload = {
+        to,
+        from,
+        th: selectedTheme,
+        h: el('f-headline').value.trim() || v.headline,
+        m: [
+          el('f-mem1').value.trim() || v.mem[0],
+          el('f-mem2').value.trim() || v.mem[1],
+          el('f-mem3').value.trim() || v.mem[2],
+        ],
+        w: [
+          el('f-wish1').value.trim() || v.wish[0],
+          el('f-wish2').value.trim() || v.wish[1],
+          el('f-wish3').value.trim() || v.wish[2],
+        ],
+        l: el('f-letter').value.trim() || v.letter,
+      };
 
-    function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+      const encoded = encodeGift(payload);
+      const baseDir = window.location.href.split('#')[0].split('?')[0].replace(/index\.html$/i, '');
+      const normalized = baseDir.endsWith('/') ? baseDir : baseDir + '/';
+      currentUrl = `${normalized}gift.html#g=${encoded}`;
 
-    document.querySelectorAll('[data-close]').forEach((btn) => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.close));
-    });
-    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
-      bd.addEventListener('click', (e) => {
-        if (e.target === bd) bd.classList.remove('open');
-      });
+      el('url-display').textContent = currentUrl;
+      el('btn-preview').href = currentUrl;
+      el('result-box').classList.add('show');
+      el('result-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast('Secret 3D surprise link ready! 🎉');
     });
 
-    // Open Your Surprise button
-    let camLerpActive = false;
-    document.getElementById('btn-open-surprise').addEventListener('click', () => {
-      state.started = true;
-      state.soundOn = true;
-      audio.setEnabled(true);
-      document.getElementById('btn-sound').textContent = '🔊';
-      document.getElementById('btn-sound').classList.add('active');
-      document.getElementById('intro-overlay').classList.add('hidden');
-      state.heroTargetMorph = 1.0;
-      camLerpActive = true;
-
-      if (state.msg || state.from) {
-        document.getElementById('personal-note').classList.add('visible');
-      }
-
-      // Opening celebratory volley!
-      setTimeout(() => launchFirework(new THREE.Vector3(-18, 20, -24), 'willow'), 250);
-      setTimeout(() => launchFirework(new THREE.Vector3(18, 21, -24), 'chrysanthemum'), 550);
-      setTimeout(() => launchFirework(new THREE.Vector3(0, 26, -26), 'heart'), 900);
-    });
-
-    document.getElementById('btn-sound').addEventListener('click', () => {
-      state.soundOn = !state.soundOn;
-      audio.setEnabled(state.soundOn);
-      const b = document.getElementById('btn-sound');
-      b.textContent = state.soundOn ? '🔊' : '🔇';
-      b.classList.toggle('active', state.soundOn);
-      showStatus(state.soundOn ? 'Sound On ✨' : 'Sound Muted');
-    });
-
-    document.getElementById('btn-orbit').addEventListener('click', () => {
-      state.autoOrbit = !state.autoOrbit;
-      controls.autoRotate = state.autoOrbit;
-      document.getElementById('btn-orbit').classList.toggle('active', state.autoOrbit);
-      showStatus(state.autoOrbit ? 'Auto-Orbit On' : 'Auto-Orbit Paused');
-    });
-
-    document.getElementById('btn-finale').addEventListener('click', triggerGrandFinale);
-
-    document.getElementById('btn-realign').addEventListener('click', () => {
-      state.heroMorph = 0.0;
-      state.heroTargetMorph = 1.0;
-      launchFirework(new THREE.Vector3(0, 18, -18), 'double');
-      showStatus('Replaying 2027 Formation ✨');
-    });
-
-    document.getElementById('btn-wish-open').addEventListener('click', () => openModal('wish-modal'));
-    document.getElementById('btn-share-open').addEventListener('click', () => openModal('share-modal'));
-    document.getElementById('personal-note').addEventListener('click', () => openModal('share-modal'));
-
-    // Wish Lantern Submit
-    document.getElementById('wish-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('wish-input');
-      const wish = input.value.trim();
-      if (!wish) return;
-      closeModal('wish-modal');
-      createLantern(true);
-      audio.playWishChime();
-      launchFirework(new THREE.Vector3((Math.random() - 0.5) * 14, 24, -22), 'willow');
-
-      const toast = document.getElementById('wish-toast');
-      toast.textContent = `🏮 "${wish}"`;
-      toast.classList.remove('show');
-      void toast.offsetWidth;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 3200);
-      input.value = '';
-    });
-
-    // Build personalized share link
-    function buildShareUrl() {
-      const to = document.getElementById('input-to').value.trim();
-      const from = document.getElementById('input-from').value.trim();
-      const msg = document.getElementById('input-msg').value.trim();
-      state.to = to;
-      state.from = from;
-      state.msg = msg;
-      applyPersonalization();
-
-      const url = new URL(window.location.href.split('?')[0]);
-      if (to) url.searchParams.set('to', to);
-      if (from) url.searchParams.set('from', from);
-      if (msg) url.searchParams.set('msg', msg);
-      window.history.replaceState({}, '', url.toString());
-      return url.toString();
-    }
-
-    document.getElementById('btn-copy-link').addEventListener('click', async () => {
-      const link = buildShareUrl();
-      const box = document.getElementById('share-link-box');
-      box.textContent = link;
-      box.classList.add('show');
+    el('btn-copy').addEventListener('click', async () => {
+      if (!currentUrl) return;
       try {
-        await navigator.clipboard.writeText(link);
-        showStatus('Personalized link copied! 🎉');
+        await navigator.clipboard.writeText(currentUrl);
+        showToast('Link copied! Send it to your friend 💌');
       } catch {
-        showStatus('Link ready below — copy & send!');
+        showToast('Select & copy the link above!');
       }
     });
 
-    document.getElementById('btn-whatsapp').addEventListener('click', () => {
-      const link = buildShareUrl();
-      const greeting = state.to ? `Hey ${state.to}! ` : 'Hey! ';
-      const text = encodeURIComponent(`${greeting}I made a special 3D Happy New Year 2027 surprise for you ✨ Tap to open it: ${link}`);
+    el('btn-wa').addEventListener('click', () => {
+      if (!currentUrl) return;
+      const to = el('f-to').value.trim();
+      const text = encodeURIComponent(
+        `Hey ${to}! I made something really special for your New Year 2027 ✨ Tap to open it (turn sound on!): ${currentUrl}`
+      );
       window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
     });
 
-    // Stop camera intro lerp as soon as user interacts
-    controls.addEventListener('start', () => {
-      camLerpActive = false;
-    });
-
-    // ---------------------------------------------------------
-    // 16. MAIN ANIMATION LOOP
-    // ---------------------------------------------------------
-    const clock = new THREE.Clock();
-    let autoFireworkTimer = 0.6;
-    let meteorTimer = 3.5;
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
-
-      skyMat.uniforms.uTime.value = elapsed;
-      starMat.uniforms.uTime.value = elapsed;
-      waterUniforms.uTime.value = elapsed;
-
-      // Smooth pointer parallax
-      pointerSmooth.x += (pointerRaw.x - pointerSmooth.x) * 0.04;
-      pointerSmooth.y += (pointerRaw.y - pointerSmooth.y) * 0.04;
-
-      // Smooth intro camera swoop
-      if (camLerpActive) {
-        camera.position.lerp(targetCamPos, 0.032);
-        if (camera.position.distanceTo(targetCamPos) < 0.35) camLerpActive = false;
-      }
-
-      // Morph hero 3D "2027" particles
-      state.heroMorph += (state.heroTargetMorph - state.heroMorph) * (state.heroTargetMorph > state.heroMorph ? 0.035 : 0.08);
-      const m = THREE.MathUtils.smoothstep(state.heroMorph, 0, 1);
-      const posArr = heroGeo.attributes.position.array;
-      for (let i = 0; i < heroCount; i++) {
-        const i3 = i * 3;
-        const seed = heroSeeds[i];
-        const swirlA = elapsed * 0.35 + seed;
-        const sx = heroScatter[i3] * Math.cos(swirlA * 0.15) - heroScatter[i3 + 2] * Math.sin(swirlA * 0.15);
-        const sz = heroScatter[i3] * Math.sin(swirlA * 0.15) + heroScatter[i3 + 2] * Math.cos(swirlA * 0.15);
-        const sy = heroScatter[i3 + 1] + Math.sin(elapsed * 0.8 + seed) * 0.8;
-
-        const tx = heroTargetArr[i3];
-        const ty = heroTargetArr[i3 + 1] + Math.sin(elapsed * 1.45 + tx * 0.18 + seed * 0.25) * 0.14;
-        const tz = heroTargetArr[i3 + 2] + Math.cos(elapsed * 1.15 + seed) * 0.12;
-
-        posArr[i3] = sx + (tx - sx) * m;
-        posArr[i3 + 1] = sy + (ty - sy) * m;
-        posArr[i3 + 2] = sz + (tz - sz) * m;
-      }
-      heroGeo.attributes.position.needsUpdate = true;
-
-      // Subtle hero breathing & tilt
-      heroGroup.position.y = 12.2 + Math.sin(elapsed * 0.85) * 0.35;
-      heroGroup.rotation.y = pointerSmooth.x * 0.12;
-      heroGroup.rotation.x = -pointerSmooth.y * 0.05;
-
-      bannerMesh.material.opacity = THREE.MathUtils.clamp((m - 0.55) / 0.45, 0, 0.96);
-      subBannerMesh.material.opacity = THREE.MathUtils.clamp((m - 0.65) / 0.35, 0, 0.72);
-
-      ring1.rotation.z = elapsed * 0.22;
-      ring2.rotation.z = -elapsed * 0.17;
-      beadPts.rotation.z = elapsed * 0.22;
-      dustPoints.rotation.y = elapsed * 0.02;
-
-      // Floating lanterns
-      for (let i = lanterns.length - 1; i >= 0; i--) {
-        const l = lanterns[i];
-        l.grp.position.y += l.speed * dt;
-        l.grp.position.x += Math.sin(elapsed * l.swayFreq + l.phase) * l.swayAmp * dt;
-        l.grp.rotation.y += dt * 0.25;
-        if (l.grp.position.y > 46) {
-          if (l.isWish) {
-            scene.remove(l.grp);
-            lanterns.splice(i, 1);
-          } else {
-            l.grp.position.y = -10.5;
-          }
-        }
-      }
-
-      // Auto fireworks & Grand Finale
-      if (state.finaleTimer > 0) {
-        state.finaleTimer -= dt;
-        autoFireworkTimer -= dt;
-        if (autoFireworkTimer <= 0) {
-          launchFirework();
-          if (Math.random() < 0.65) launchFirework();
-          autoFireworkTimer = 0.24 + Math.random() * 0.18;
-        }
-      } else {
-        autoFireworkTimer -= dt;
-        if (autoFireworkTimer <= 0) {
-          launchFirework();
-          autoFireworkTimer = state.started ? (1.05 + Math.random() * 1.15) : (1.5 + Math.random() * 1.0);
-        }
-      }
-
-      // Occasional shooting stars
-      meteorTimer -= dt;
-      if (meteorTimer <= 0) {
-        spawnMeteor();
-        meteorTimer = 5 + Math.random() * 7;
-      }
-      for (let i = meteors.length - 1; i >= 0; i--) {
-        const mt = meteors[i];
-        mt.line.position.addScaledVector(mt.dir, mt.speed * dt);
-        mt.life -= dt * 0.85;
-        mt.line.material.opacity = Math.max(0, mt.life);
-        if (mt.life <= 0) {
-          scene.remove(mt.line);
-          mt.line.geometry.dispose();
-          mt.line.material.dispose();
-          meteors.splice(i, 1);
-        }
-      }
-
-      // Update rockets
-      for (let i = rockets.length - 1; i >= 0; i--) {
-        const r = rockets[i];
-        r.progress += dt * r.speed;
-        const ease = 1 - Math.pow(1 - Math.min(r.progress, 1), 2);
-        const cur = r.start.clone().lerp(r.target, ease);
-        cur.x += Math.sin(r.progress * Math.PI) * 0.8;
-        r.dotGeo.attributes.position.setXYZ(0, cur.x, cur.y, cur.z);
-        r.dotGeo.attributes.position.needsUpdate = true;
-
-        if (r.progress >= 1) {
-          scene.remove(r.dot);
-          r.dotGeo.dispose();
-          r.dot.material.dispose();
-          explodeFirework(r.target, r.palette, r.type);
-          rockets.splice(i, 1);
-        }
-      }
-
-      // Update firework particles
-      for (let i = fireworks.length - 1; i >= 0; i--) {
-        const fw = fireworks[i];
-        fw.life -= dt * fw.decay;
-        const arr = fw.geo.attributes.position.array;
-        for (let j = 0; j < fw.velocities.length; j++) {
-          const v = fw.velocities[j];
-          v.multiplyScalar(fw.drag);
-          v.y += fw.gravity * dt;
-          const j3 = j * 3;
-          arr[j3] += v.x * dt;
-          arr[j3 + 1] += v.y * dt;
-          arr[j3 + 2] += v.z * dt;
-        }
-        fw.geo.attributes.position.needsUpdate = true;
-
-        const flicker = fw.twinkle && fw.life < 0.45 ? (0.55 + 0.45 * Math.sin(elapsed * 32 + i * 5)) : 1.0;
-        fw.mat.opacity = Math.max(0, fw.life * flicker);
-
-        // Flash core fades fast
-        fw.flashSprite.material.opacity = Math.max(0, fw.flashSprite.material.opacity - dt * 2.8);
-
-        if (fw.life <= 0) {
-          scene.remove(fw.points);
-          scene.remove(fw.flashSprite);
-          fw.geo.dispose();
-          fw.mat.dispose();
-          fw.flashSprite.material.dispose();
-          fireworks.splice(i, 1);
-        }
-      }
-
-      // Sync water reflection flashes
-      for (let k = 0; k < 3; k++) {
-        const f = flashPool[k];
-        const idx = k + 1;
-        if (f && f.intensity > 0.01) {
-          waterUniforms[`uFlashPos${idx}`].value.copy(f.pos);
-          waterUniforms[`uFlashCol${idx}`].value.copy(f.col);
-          waterUniforms[`uFlashInt${idx}`].value = f.intensity;
-          f.intensity *= Math.pow(0.28, dt);
-        } else {
-          waterUniforms[`uFlashInt${idx}`].value = 0;
-        }
-      }
-
-      controls.update();
-      if (composer) {
-        composer.render();
-      } else {
-        renderer.render(scene, camera);
-      }
-    }
-    animate();
-
-    // ---------------------------------------------------------
-    // 17. RESIZE HANDLER
-    // ---------------------------------------------------------
-    window.addEventListener('resize', () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      if (composer) composer.setSize(w, h);
-      starMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
-    });
+    // Init starter content
+    applyVibeDefaults('bestie', false);
   </script>
 </body>
 </html>
