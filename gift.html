@@ -1079,27 +1079,142 @@
     const TOTAL_CHAPS = 8;
 
     // ---------------------------------------------------------
-    // 1. DECODE PAYLOAD (100% backward compatible with old #g= links!)
+    // 1. DECODE PAYLOAD (Supports ultra-short #z=, compact #d=, & legacy #g=!)
     // ---------------------------------------------------------
-    function decodeGift() {
+    const VIBE_DEFAULTS = [
+      {
+        h: 'To the one who makes every chaotic year unforgettable.',
+        r: [
+          'Your energy instantly turns boring days into core memories',
+          'You stay real, loyal, and hilarious no matter what',
+          'Every random talk with you feels effortless and genuine',
+        ],
+        m: [
+          'Late-night laughs that magically fixed bad days',
+          'Endless random conversations & spontaneous plans',
+          'Always having each other’s back without asking',
+        ],
+        w: [
+          'Big dreams turning into real wins in 2027',
+          'More crazy trips, late nights & core memories',
+          'Peace of mind, great health & non-stop laughter',
+        ],
+        l: '2026 had its ups and downs, but having a friend like you made every single moment lighter and way more fun. Thank you for the honesty, the jokes, and the memories I will always keep close. Here is to entering 2027 stronger, happier, and ready for our best chapter yet!',
+      },
+      {
+        h: 'Every star in this sky reminds me of how lucky I am to know you.',
+        r: [
+          'Your warmth makes even ordinary moments feel golden',
+          'You carry such a rare, gentle kindness everywhere you go',
+          'Every smile you share stays with people longer than you know',
+        ],
+        m: [
+          'The way your smile instantly lights up any room',
+          'Our favorite quiet talks when time slows down',
+          'Every small moment that quietly became special',
+        ],
+        w: [
+          'A year wrapped in warmth, joy & gentle peace',
+          'Every dream in your heart coming beautifully true',
+          'Countless magical sunsets & unforgettable days',
+        ],
+        l: 'As 2026 fades into midnight, I just wanted you to know how deeply grateful I am for you. You bring a kind of calm and sparkle that makes ordinary days feel golden. Wishing you a breathtaking 2027 filled with everything soft, bright, and extraordinary.',
+      },
+      {
+        h: 'Built-in best friend, partner in chaos, and forever family.',
+        r: [
+          'You make life 10x funnier even on the toughest days',
+          'Deep down, you have the biggest heart I know',
+          'Having you in my corner means more than I ever say',
+        ],
+        m: [
+          'Turning boring days into comedy gold at home',
+          'All our inside jokes nobody else understands',
+          'Standing strong together no matter what happens',
+        ],
+        w: [
+          'Huge success in everything you chase in 2027',
+          'Good health, exciting adventures & zero stress',
+          'Even better memories (and fewer arguments maybe 😄)',
+        ],
+        l: 'Life gets busy, years fly by, and things keep changing — but having you by my side is the one constant I am always thankful for. I am genuinely proud of who you are becoming. May 2027 treat you kindly and bring you everything you truly deserve!',
+      },
+      {
+        h: 'Same crazy energy, bigger dreams, and louder laughs in 2027!',
+        r: [
+          'Unmatched energy that keeps the whole crew alive',
+          'Always down for crazy ideas & spontaneous plans',
+          'Real vibes only — wouldn’t trade this bond for anything',
+        ],
+        m: [
+          'Every unforgettable hangout that ran way past bedtime',
+          'Chaotic group chats & legendary inside jokes',
+          'Making memories we will still laugh about years later',
+        ],
+        w: [
+          'More epic road trips, meetups & wild celebrations',
+          'Level-ups, big victories & unstoppable vibes',
+          'Staying just as real and unbreakable in 2027',
+        ],
+        l: '2026 was wild, but honestly it would have been half as fun without this crew. Thanks for every laugh, every story, and every ridiculous memory we made together. Let us make 2027 our loudest, happiest, most legendary year yet!',
+      },
+    ];
+    const THEME_KEYS = ['gold', 'rose', 'sapphire', 'emerald'];
+
+    function b64UrlToBytes(b64url) {
+      let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function decodeGift() {
       const hash = window.location.hash || '';
-      const match = hash.match(/g=([A-Za-z0-9\-_]+)/);
-      if (!match) return null;
+      const zMatch = hash.match(/z=([A-Za-z0-9\-_]+)/);
+      const dMatch = hash.match(/d=([A-Za-z0-9\-_]+)/);
+      const gMatch = hash.match(/g=([A-Za-z0-9\-_]+)/);
+
       try {
-        let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
-        while (b64.length % 4) b64 += '=';
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const data = JSON.parse(new TextDecoder().decode(bytes));
-        if (!data || !data.to) return null;
-        return data;
+        let raw = null;
+        if (zMatch && typeof DecompressionStream === 'function') {
+          const bytes = b64UrlToBytes(zMatch[1]);
+          const ds = new DecompressionStream('deflate-raw');
+          const writer = ds.writable.getWriter();
+          writer.write(bytes);
+          writer.close();
+          const buf = await new Response(ds.readable).arrayBuffer();
+          raw = JSON.parse(new TextDecoder().decode(buf));
+        } else if (dMatch) {
+          raw = JSON.parse(new TextDecoder().decode(b64UrlToBytes(dMatch[1])));
+        } else if (gMatch) {
+          raw = JSON.parse(new TextDecoder().decode(b64UrlToBytes(gMatch[1])));
+        } else {
+          return null;
+        }
+
+        // Normalize compact (#z= / #d=) and legacy (#g=) formats into one shape
+        const to = raw.t || raw.to;
+        if (!to) return null;
+        const vd = VIBE_DEFAULTS[raw.v] || VIBE_DEFAULTS[0];
+        const th = typeof raw.c === 'number' ? (THEME_KEYS[raw.c] || 'gold') : (raw.th || 'gold');
+        return {
+          to,
+          from: raw.f || raw.from || 'Your Friend',
+          th,
+          h: raw.h || vd.h,
+          r: Array.isArray(raw.r) && raw.r.length ? raw.r : vd.r,
+          m: Array.isArray(raw.m) && raw.m.length ? raw.m : vd.m,
+          w: Array.isArray(raw.w) && raw.w.length ? raw.w : vd.w,
+          l: raw.l || vd.l,
+        };
       } catch {
         return null;
       }
     }
 
-    const gift = decodeGift();
+    const gift = await decodeGift();
     if (!gift) {
       document.getElementById('missing-overlay').classList.add('show');
       throw new Error('Missing gift payload');
