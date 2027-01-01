@@ -589,7 +589,7 @@
 
         <div class="result-box" id="result-box">
           <h3>Your Secret Link Is Ready! 🎉</h3>
-          <p style="font-size:0.8rem; color:var(--muted);">Send this exact link to your friend. Preview it first if you want!</p>
+          <p style="font-size:0.8rem; color:var(--muted);" id="link-stats">Short link ready — works on Instagram DM, WhatsApp &amp; SMS!</p>
           <div class="url-display" id="url-display"></div>
           <div class="action-row">
             <button type="button" class="btn-sec gold" id="btn-copy">📋 Copy Link</button>
@@ -733,13 +733,34 @@
       el('pv-from').textContent = from ? `— FROM ${from.toUpperCase()}` : '— FROM YOUR NAME';
     }
 
-    // UTF-8 safe base64url encoder
-    function encodeGift(obj) {
-      const json = JSON.stringify(obj);
-      const bytes = new TextEncoder().encode(json);
+    // UTF-8 safe base64url encoder (bytes -> base64url)
+    function bytesToB64Url(bytes) {
       let bin = '';
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    // Ultra-compact encoder: only stores fields differing from vibe defaults + deflate-raw compression!
+    async function encodeShortGift(payload) {
+      const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
+      const rawB64 = bytesToB64Url(jsonBytes);
+
+      if (typeof CompressionStream === 'function') {
+        try {
+          const cs = new CompressionStream('deflate-raw');
+          const writer = cs.writable.getWriter();
+          writer.write(jsonBytes);
+          writer.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          const zB64 = bytesToB64Url(new Uint8Array(buf));
+          if (zB64.length < rawB64.length) {
+            return `z=${zB64}`;
+          }
+        } catch {
+          // fall back to compact uncompressed #d=
+        }
+      }
+      return `d=${rawB64}`;
     }
 
     function showToast(msg) {
@@ -773,8 +794,11 @@
       el(id).addEventListener('input', updatePreview);
     });
 
-    // Generate link
-    el('creator-form').addEventListener('submit', (e) => {
+    const VIBE_LIST = ['bestie', 'special', 'sibling', 'squad'];
+    const THEME_LIST = ['gold', 'rose', 'sapphire', 'emerald'];
+
+    // Generate ULTRA-SHORT Instagram-ready link
+    el('creator-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const to = el('f-to').value.trim();
       const from = el('f-from').value.trim();
@@ -785,38 +809,51 @@
 
       const v = vibes[selectedVibe];
       const payload = {
-        to,
-        from,
-        th: selectedTheme,
-        h: el('f-headline').value.trim() || v.headline,
-        r: [
-          el('f-res1').value.trim() || v.res[0],
-          el('f-res2').value.trim() || v.res[1],
-          el('f-res3').value.trim() || v.res[2],
-        ],
-        m: [
-          el('f-mem1').value.trim() || v.mem[0],
-          el('f-mem2').value.trim() || v.mem[1],
-          el('f-mem3').value.trim() || v.mem[2],
-        ],
-        w: [
-          el('f-wish1').value.trim() || v.wish[0],
-          el('f-wish2').value.trim() || v.wish[1],
-          el('f-wish3').value.trim() || v.wish[2],
-        ],
-        l: el('f-letter').value.trim() || v.letter,
+        t: to,
+        f: from,
+        v: Math.max(0, VIBE_LIST.indexOf(selectedVibe)),
+        c: Math.max(0, THEME_LIST.indexOf(selectedTheme)),
       };
 
-      const encoded = encodeGift(payload);
+      const h = el('f-headline').value.trim();
+      if (h && h !== v.headline) payload.h = h;
+
+      const r = [el('f-res1').value.trim(), el('f-res2').value.trim(), el('f-res3').value.trim()];
+      if (r.some((val, i) => val && val !== v.res[i])) {
+        payload.r = r.map((val, i) => val || v.res[i]);
+      }
+
+      const m = [el('f-mem1').value.trim(), el('f-mem2').value.trim(), el('f-mem3').value.trim()];
+      if (m.some((val, i) => val && val !== v.mem[i])) {
+        payload.m = m.map((val, i) => val || v.mem[i]);
+      }
+
+      const w = [el('f-wish1').value.trim(), el('f-wish2').value.trim(), el('f-wish3').value.trim()];
+      if (w.some((val, i) => val && val !== v.wish[i])) {
+        payload.w = w.map((val, i) => val || v.wish[i]);
+      }
+
+      const l = el('f-letter').value.trim();
+      if (l && l !== v.letter) payload.l = l;
+
+      const hashParam = await encodeShortGift(payload);
       const baseDir = window.location.href.split('#')[0].split('?')[0].replace(/index\.html$/i, '');
       const normalized = baseDir.endsWith('/') ? baseDir : baseDir + '/';
-      currentUrl = `${normalized}gift.html#g=${encoded}`;
+      currentUrl = `${normalized}gift.html#${hashParam}`;
 
       el('url-display').textContent = currentUrl;
       el('btn-preview').href = currentUrl;
+      const stats = el('link-stats');
+      if (currentUrl.length <= 900) {
+        stats.textContent = `✅ Short link ready (${currentUrl.length} chars) — fits easily in Instagram DM, WhatsApp & SMS!`;
+        stats.style.color = '#6ee7b7';
+      } else {
+        stats.textContent = `⚠️ Link is ${currentUrl.length} chars (your custom letter is long) — trim a few lines to keep it under 900 chars for Instagram DM.`;
+        stats.style.color = '#fcd34d';
+      }
       el('result-box').classList.add('show');
       el('result-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      showToast('Secret 3D surprise link ready! 🎉');
+      showToast(`Short link ready! (${currentUrl.length} chars) 🎉`);
     });
 
     el('btn-copy').addEventListener('click', async () => {
